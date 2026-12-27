@@ -235,6 +235,15 @@ function react(action) {
       }
       break;
 
+    case 'thinking':
+      // 大模型生成回复中
+      doAction('think');
+      break;
+
+    case 'chat-done':
+      doAction('happy');
+      break;
+
     case 'afk':
       if (!sleeping) { doAction('sleeping'); say(pick(LINES.afk), 2600); }
       break;
@@ -422,8 +431,10 @@ stage.addEventListener('click', () => {
       cheer(3);
       doAction('jump');
     } else {
+      // 单击 → 开心 + 打开聊天（私人语聊）
       cheer(2);
       doAction('happy');
+      if (window.pet.openChat) window.pet.openChat();
     }
   }, 300);
 });
@@ -437,6 +448,12 @@ stage.addEventListener('contextmenu', (e) => {
 /* ---------------- 主进程事件 ---------------- */
 window.pet.onAction(react);
 window.pet.onSize((px) => applySize(px));
+window.pet.onSay((text) => {
+  if (text) {
+    doAction('happy');
+    say(text, 3200);
+  }
+});
 
 function applySize(px) {
   stage.style.width = px + 'px';

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>和小小聊天</title>
+<link rel="stylesheet" href="chat.css">
+</head>
+<body>
+  <div id="app">
+    <header id="topbar">
+      <img id="avatar" src="../assets/pet.webp" alt="" draggable="false">
+      <div id="title-box">
+        <div id="title">小小</div>
+        <div id="mode-label">闲聊模式</div>
+      </div>
+      <div id="actions">
+        <button id="mode-btn" class="chip" title="切换闲聊/陪伴模式">🤝 陪伴</button>
+        <button id="settings-btn" class="icon-btn" title="模型设置">⚙</button>
+        <button id="clear-btn" class="icon-btn" title="清空聊天记录">🧹</button>
+        <button id="min-btn" class="icon-btn" title="最小化">─</button>
+        <button id="close-btn" class="icon-btn" title="关闭">✕</button>
+      </div>
+    </header>
+
+    <main id="messages"></main>
+
+    <footer id="composer">
+      <div id="setup-hint" hidden>点右上角 ⚙ 填入 API Key，就能和我聊天啦～</div>
+      <div id="input-row">
+        <textarea id="input" rows="1" placeholder="和小小说点什么…（Enter 发送，Shift+Enter 换行）"></textarea>
+        <button id="send-btn">发送</button>
+        <button id="stop-btn" hidden>停止</button>
+      </div>
+    </footer>
+
+    <div id="settings-panel" hidden>
+      <div class="panel-card">
+        <h3>模型设置</h3>
+        <label>服务商预设
+          <select id="preset">
+            <option value="deepseek">DeepSeek</option>
+            <option value="kimi">Kimi（月之暗面）</option>
+            <option value="zhipu">智谱 GLM</option>
+            <option value="openai">OpenAI</option>
+            <option value="ollama">Ollama（本地免费）</option>
+            <option value="custom">自定义</option>
+          </select>
+        </label>
+        <label>接口地址 Base URL
+          <input id="base-url" type="text" placeholder="https://api.deepseek.com/v1" spellcheck="false">
+        </label>
+        <label>API Key
+          <div class="key-row">
+            <input id="api-key" type="password" placeholder="sk-..." spellcheck="false">
+            <button id="key-toggle" class="icon-btn" title="显示/隐藏">👁</button>
+          </div>
+        </label>
+        <label>模型名称
+          <input id="model" type="text" placeholder="deepseek-chat" spellcheck="false">
+        </label>
+        <p class="panel-note">Key 只保存在本机 settings.json，聊天记录只存本机，均不上传。Ollama 本地接口无需真实 Key，随便填即可。</p>
+        <div class="panel-actions">
+          <button id="settings-save">保存</button>
+          <button id="settings-close" class="ghost">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="chat.js"></script>
+</body>
+</html>

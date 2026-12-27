@@ -2,6 +2,7 @@
 const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, clipboard, powerMonitor } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const llm = require('./llm');
 
 // 单实例
 if (!app.requestSingleInstanceLock()) { app.quit(); }
@@ -11,8 +12,24 @@ const BUBBLE_H = 64;
 
 let win = null;
 let tray = null;
-let settings = { size: 'medium', x: null, y: null, autoStart: false };
+let chatWin = null;
+let chatAbort = null;
+let settings = {
+  size: 'medium', x: null, y: null, autoStart: false,
+  llm: { preset: 'deepseek', baseUrl: 'https://api.deepseek.com/v1', apiKey: '', model: 'deepseek-chat', mode: 'chat' },
+};
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
+const chatHistoryFile = () => path.join(app.getPath('userData'), 'chat-history.json');
+
+function loadChatHistory() {
+  try { return JSON.parse(fs.readFileSync(chatHistoryFile(), 'utf8')); } catch (_) { return { messages: [] }; }
+}
+function saveChatHistory(h) {
+  try {
+    if (h.messages.length > 300) h.messages = h.messages.slice(-300);
+    fs.writeFileSync(chatHistoryFile(), JSON.stringify(h, null, 1));
+  } catch (_) {}
+}
 
 function loadSettings() {
   try { Object.assign(settings, JSON.parse(fs.readFileSync(settingsFile(), 'utf8'))); } catch (_) {}
@@ -59,6 +76,81 @@ function createWindow() {
 function sendAction(action) {
   if (win && !win.isDestroyed()) win.webContents.send('pet-action', action);
 }
+function sendSay(text) {
+  if (win && !win.isDestroyed()) win.webContents.send('pet-say', text);
+}
+
+// ---------- 聊天窗口（私人语聊） ----------
+const CHAT_W = 380, CHAT_H = 560;
+
+function openChatWindow() {
+  if (chatWin && !chatWin.isDestroyed()) {
+    chatWin.show();
+    chatWin.focus();
+    return;
+  }
+  const area = screen.getPrimaryDisplay().workArea;
+  let x = area.x + area.width - CHAT_W - 24;
+  let y = area.y + area.height - CHAT_H - 24;
+  if (win && !win.isDestroyed()) {
+    const [px, py] = win.getPosition();
+    const [pw, ph] = win.getSize();
+    x = px - CHAT_W - 16;
+    y = py + ph - CHAT_H;
+    if (x < area.x + 8) x = px + pw + 16;            // 左边放不下就放右边
+    if (x + CHAT_W > area.x + area.width - 8) x = area.x + area.width - CHAT_W - 16;
+    y = Math.max(area.y + 8, Math.min(y, area.y + area.height - CHAT_H - 8));
+  }
+  chatWin = new BrowserWindow({
+    width: CHAT_W, height: CHAT_H, x, y,
+    frame: false,
+    resizable: false,
+    minimizable: true,
+    skipTaskbar: false,
+    show: true,
+    backgroundColor: '#fff7f4',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+  chatWin.loadFile(path.join(__dirname, 'renderer', 'chat.html'));
+  chatWin.on('closed', () => { chatWin = null; });
+}
+
+// ---------- 陪伴模式主动关心 ----------
+const CARE_PROMPT =
+  '你是桌宠「小小」。请写一句简短的关心问候（不超过20个字），温暖可爱，像坐在身边的小伙伴。' +
+  '只输出这句话本身，不要引号、不要解释。';
+
+function scheduleProactiveCare() {
+  const delay = 45 * 60 * 1000 + Math.random() * 75 * 60 * 1000; // 45~120 分钟一次
+  setTimeout(async () => {
+    try {
+      const cfg = settings.llm || {};
+      const hour = new Date().getHours();
+      if (cfg.mode === 'companion' && cfg.apiKey && hour >= 8 && hour < 23) {
+        const line = await llm.chatStream({
+          baseUrl: cfg.baseUrl,
+          apiKey: cfg.apiKey,
+          model: cfg.model,
+          messages: [{ role: 'system', content: CARE_PROMPT }],
+          signal: undefined,
+        });
+        const text = (line || '').trim().replace(/^["'「]|["'」]$/g, '');
+        if (text) {
+          const hist = loadChatHistory();
+          hist.messages.push({ role: 'assistant', content: text, ts: Date.now(), proactive: true });
+          saveChatHistory(hist);
+          sendSay(text);
+          if (chatWin && !chatWin.isDestroyed()) chatWin.webContents.send('chat-proactive', text);
+        }
+      }
+    } catch (_) { /* 主动关心失败静默，下轮再试 */ }
+    scheduleProactiveCare();
+  }, delay);
+}
 
 function applySize(size) {
   settings.size = size; saveSettings();
@@ -77,6 +169,7 @@ function buildTrayMenu() {
   const visible = win && win.isVisible();
   const menu = Menu.buildFromTemplate([
     { label: visible ? '隐藏她' : '显示她', click: () => { if (!win) createWindow(); else if (win.isVisible()) win.hide(); else win.show(); buildTrayMenu(); } },
+    { label: '💬 聊聊天', click: () => openChatWindow() },
     { type: 'separator' },
     {
       label: '调整大小', submenu: [
@@ -201,6 +294,8 @@ ipcMain.handle('pet-get-size', () => SIZES[settings.size] || SIZES.medium);
 ipcMain.on('pet-menu', (e, screenX, screenY) => {
   const send = (a) => () => sendAction(a);
   const template = [
+    { label: '💬 聊聊天', click: () => openChatWindow() },
+    { type: 'separator' },
     { label: '🎉 跳个舞', click: send('dance') },
     { label: '🤗 摸摸头', click: send('petting') },
     { label: '💬 说句话', click: send('talk') },
@@ -229,12 +324,88 @@ ipcMain.on('pet-menu', (e, screenX, screenY) => {
 ipcMain.on('pet-set-size', (_e, size) => { if (SIZES[size]) applySize(size); });
 ipcMain.on('pet-quit', () => app.quit());
 
+// ---------- 聊天 IPC ----------
+ipcMain.on('chat-open', () => openChatWindow());
+ipcMain.on('chat-minimize', () => { if (chatWin && !chatWin.isDestroyed()) chatWin.minimize(); });
+ipcMain.on('chat-close', () => { if (chatWin && !chatWin.isDestroyed()) chatWin.hide(); });
+
+ipcMain.handle('chat-get-config', () => settings.llm || {});
+ipcMain.on('chat-save-config', (_e, cfg) => {
+  settings.llm = Object.assign({}, settings.llm, cfg || {});
+  saveSettings();
+});
+
+ipcMain.handle('chat-get-history', () => loadChatHistory());
+ipcMain.on('chat-clear-history', () => saveChatHistory({ messages: [] }));
+
+ipcMain.on('chat-abort', () => { if (chatAbort) { chatAbort.abort(); chatAbort = null; } });
+
+ipcMain.on('chat-send', async (e, text) => {
+  const sender = e.sender;
+  const cfg = settings.llm || {};
+  const content = String(text || '').slice(0, 4000).trim();
+  if (!content) return;
+  if (!cfg.apiKey || !cfg.baseUrl || !cfg.model) {
+    sender.send('chat-error', '请先点右上角 ⚙ 设置接口地址、API Key 和模型');
+    return;
+  }
+
+  const hist = loadChatHistory();
+  hist.messages.push({ role: 'user', content, ts: Date.now() });
+  saveChatHistory(hist);
+
+  const systemPrompt = (cfg.mode === 'companion' ? COMPANION_PROMPT : CHAT_PROMPT);
+  const context = hist.messages
+    .filter((m) => m.role === 'user' || m.role === 'assistant')
+    .slice(-24)
+    .map((m) => ({ role: m.role, content: m.content }));
+  const messages = [{ role: 'system', content: systemPrompt }, ...context];
+
+  chatAbort = new AbortController();
+  sendAction('thinking');
+  try {
+    const full = await llm.chatStream({
+      baseUrl: cfg.baseUrl,
+      apiKey: cfg.apiKey,
+      model: cfg.model,
+      messages,
+      signal: chatAbort.signal,
+      onDelta: (d) => { if (!sender.isDestroyed()) sender.send('chat-chunk', d); },
+    });
+    const reply = (full || '').trim() || '（我好像走神了…再说一次好不好）';
+    hist.messages.push({ role: 'assistant', content: reply, ts: Date.now() });
+    saveChatHistory(hist);
+    if (!sender.isDestroyed()) sender.send('chat-done', reply);
+    sendAction('chat-done');
+  } catch (err) {
+    if (err && err.aborted) {
+      if (!sender.isDestroyed()) sender.send('chat-done', '');
+    } else if (!sender.isDestroyed()) {
+      sender.send('chat-error', (err && err.message) || '对话失败，请重试');
+    }
+    sendAction('chat-done');
+  } finally {
+    chatAbort = null;
+  }
+});
+
+// 对话人设
+const CHAT_PROMPT =
+  '你是「小小」，一只住在用户 Windows 桌面右下角的可爱桌宠，性格活泼俏皮、温暖治愈。' +
+  '你以桌宠伙伴的身份和用户日常闲聊，说话简短自然（一般不超过三句），像朋友一样，偶尔卖萌，不端着、不说教。' +
+  '不要提及你是程序或语言模型，角色上你就是那只小小的桌宠。';
+const COMPANION_PROMPT =
+  '你是「小小」，一只住在用户桌面上的陪伴桌宠，是用户贴心的私人伙伴。现在处于「陪伴模式」：' +
+  '多倾听、多共情，关心用户的感受和状态；回应温暖真诚，适时安慰或鼓励；说话不长篇大论，像坐在身边的朋友。' +
+  '不评判、不说教；遇到严肃的专业问题坦诚说明不确定。不要提及你是程序或语言模型。';
+
 app.whenReady().then(() => {
   loadSettings();
   createWindow();
   createTray();
   startKeyHook();
   startIdleWatch();
+  scheduleProactiveCare();
   if (settings.autoStart) app.setLoginItemSettings({ openAtLogin: true });
 });
 

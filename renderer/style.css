@@ -99,6 +99,65 @@ html, body {
   100% { opacity: 0; transform: translate(var(--drift,0px), -100px) scale(.8) rotate(-40deg); }
 }
 
+/* ============ 全身动作层（日常动作立绘） ============ */
+#act-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 2;
+  transition: opacity .22s ease;
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,0.25));
+}
+#act-layer.show { opacity: 1; }
+
+/* 动作立绘专属动画 */
+#act-layer.act-run   { animation: act-run 0.55s ease-in-out infinite; }
+#act-layer.act-music { animation: act-music 1.6s ease-in-out infinite; }
+#act-layer.act-read  { animation: act-read 2.2s ease-in-out infinite; }
+#act-layer.act-game  { animation: act-game 0.7s ease-in-out infinite; }
+#act-layer.act-petcat{ animation: act-petcat 1.8s ease-in-out infinite; }
+#act-layer.act-water { animation: act-water 1.5s ease-in-out infinite; }
+
+@keyframes act-run {
+  0%,100% { transform: translateY(0) rotate(-2deg) scale(1); }
+  25%     { transform: translateY(-10px) rotate(-3deg) scale(1.02); }
+  50%     { transform: translateY(0) rotate(-2deg) scale(1); }
+  75%     { transform: translateY(-8px) rotate(-1deg) scale(1.01); }
+}
+@keyframes act-music {
+  0%,100% { transform: translateX(0) rotate(0deg) scale(1); }
+  25%     { transform: translateX(-8px) rotate(-3deg) scale(1.02); }
+  50%     { transform: translateX(0) rotate(0deg) scale(1); }
+  75%     { transform: translateX(8px) rotate(3deg) scale(1.02); }
+}
+@keyframes act-read {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  50%     { transform: translateY(4px) rotate(-1.5deg); }
+}
+@keyframes act-game {
+  0%,100% { transform: translateY(0) scale(1); }
+  30%     { transform: translateY(-8px) scale(1.04) rotate(-2deg); }
+  60%     { transform: translateY(0) scale(1.01); }
+}
+@keyframes act-petcat {
+  0%,100% { transform: rotate(0deg) scale(1); }
+  50%     { transform: rotate(2deg) scale(1.02, 0.99); }
+}
+@keyframes act-water {
+  0%,100% { transform: rotate(0deg) translateY(0); }
+  50%     { transform: rotate(-3deg) translateY(3px); }
+}
+
+/* 跑步时的尘土粒子 */
+.fx-dust { animation-name: fx-dust; animation-duration: 1.2s; }
+@keyframes fx-dust {
+  0%   { opacity: .7; transform: translate(0,0) scale(.5); }
+  100% { opacity: 0; transform: translate(var(--drift, -20px), 18px) scale(1.2); }
+}
+
 /* ============ 表情层（叠加在角色上） ============ */
 #expr-layer {
   position: absolute;
@@ -107,7 +166,7 @@ html, body {
   object-fit: contain;
   pointer-events: none;
   opacity: 0;
-  z-index: 2;
+  z-index: 3;
   transition: opacity .22s ease;
   filter: drop-shadow(0 4px 8px rgba(0,0,0,0.18));
 }

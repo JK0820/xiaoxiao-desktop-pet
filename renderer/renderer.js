@@ -56,6 +56,12 @@ const LINES = {
   afk: ['你不在吗？我先打个盹', '唔…好无聊，睡会儿', '人呢人呢？'],
   active: ['欢迎回来！', '你回来啦～', '想你了！', '继续继续！'],
   high_mood: ['今天超开心的！', '有你陪着真好', '幸福指数爆表！'],
+  run:    ['跑起来跑起来！', '运动时间到～', '呼哧呼哧…追我呀', '锻炼使人快乐！'],
+  music:  ['♪ 这首歌真好听～', '音乐时间！一起摇摆', '♪♫♬ 耳机一戴，谁都不爱', '这首歌好治愈'],
+  read:   ['书里有新世界～', '安静看会儿书', '这一页好精彩！', '知识就是力量！'],
+  game:   ['开冲开冲！', '这局我超厉害的', '游戏使人快乐～', '耶！过关啦！'],
+  petcat: ['喵～小猫咪好软', '呼噜呼噜～撸猫中', '小可爱看镜头！', '有猫万事足！'],
+  water:  ['小花小花喝水啦', '浇浇水，快快长', '花花今天也精神！', '园艺时间～'],
 };
 
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
@@ -95,6 +101,14 @@ const ACTIONS = {
   wave:      { clip: 'happy', effect: 'wave', expr: 'happy', hold: 2400, lines: 'wave' },
   greet:     { clip: 'waking', effect: 'pop', expr: 'happy', hold: 2600, particles: 'sparkle', lines: 'active' },
   idle_talk: { clip: 'idle', effect: null, expr: 'happy', hold: 2600, lines: 'idle' },
+
+  /* —— 日常生活动作（全身立绘） —— */
+  run:    { clip: 'idle', effect: null, act: 'run',    expr: 'excited', hold: 4200, particles: 'sweat',  lines: 'run' },
+  music:  { clip: 'idle', effect: null, act: 'music',  expr: 'happy',   hold: 4600, particles: 'note',   lines: 'music' },
+  read:   { clip: 'idle', effect: null, act: 'read',   expr: 'think',   hold: 4800, particles: 'sparkle', lines: 'read' },
+  game:   { clip: 'idle', effect: null, act: 'game',   expr: 'excited', hold: 4600, particles: 'sparkle', lines: 'game' },
+  petcat: { clip: 'idle', effect: null, act: 'petcat', expr: 'shy',     hold: 4800, particles: 'heart',  lines: 'petcat' },
+  water:  { clip: 'idle', effect: null, act: 'water',  expr: 'happy',   hold: 4600, particles: 'drop',   lines: 'water' },
 };
 
 /* ---------------- 运行时状态 ---------------- */
@@ -209,6 +223,7 @@ let exprTimer = null;
 
 function showExpression(name, duration = 2200) {
   if (!exprLayer || !EXPR_IMG[name]) return;
+  hideActSprite(); // 与全身动作立绘互斥
   // 切换图片（预加载后显示）
   const img = new Image();
   img.onload = () => {
@@ -256,6 +271,44 @@ function spawnExprFx(type) {
     setTimeout(() => el.remove(), 2400);
   }
 }
+/* ---------------- 全身动作立绘层（日常动作） ---------------- */
+const ACT_IMG = {
+  run:    '../assets/act/run.png',
+  music:  '../assets/act/music.png',
+  read:   '../assets/act/read.png',
+  game:   '../assets/act/game.png',
+  petcat: '../assets/act/petcat.png',
+  water:  '../assets/act/water.png',
+};
+const ACT_ANIM = {
+  run: 'act-run', music: 'act-music', read: 'act-read',
+  game: 'act-game', petcat: 'act-petcat', water: 'act-water',
+};
+const actLayer = document.getElementById('act-layer');
+let actTimer = null;
+
+function showActSprite(name, duration = 3000) {
+  if (!actLayer || !ACT_IMG[name]) return;
+  hideExpression(); // 与半身表情互斥
+  const img = new Image();
+  img.onload = () => {
+    actLayer.src = ACT_IMG[name];
+    actLayer.className = '';
+    void actLayer.offsetWidth;
+    actLayer.classList.add('show', ACT_ANIM[name] || '');
+    clearTimeout(actTimer);
+    if (duration > 0) actTimer = setTimeout(() => hideActSprite(), duration);
+  };
+  img.src = ACT_IMG[name];
+}
+function hideActSprite() {
+  if (!actLayer) return;
+  actLayer.classList.remove('show');
+  setTimeout(() => {
+    if (!actLayer.classList.contains('show')) actLayer.className = '';
+  }, 260);
+}
+
 function cheer(n) {
   affection = Math.max(0, Math.min(100, affection + n));
   if (affection > 85 && Math.random() < 0.35) say(pick(LINES.high_mood));
@@ -275,6 +328,7 @@ function doAction(name, opts = {}) {
     // 基础状态切换
     currentBase = name;
     sleeping = (name === 'sleeping');
+    hideActSprite();
     playClip(act.clip);
     animate(act.effect || null, 60000); // doze 常驻直到切走
     // 基础状态表情（常驻直到切换）
@@ -285,12 +339,17 @@ function doAction(name, opts = {}) {
 
   // 一次性动作：临时覆盖（睡眠中被打断 → 自动唤醒）
   if (sleeping) { sleeping = false; currentBase = 'idle'; hideExpression(); }
+  hideActSprite();
   playClip(act.clip);
   const hold = opts.hold ?? act.hold ?? 2200;
   busyUntil = Math.max(busyUntil, Date.now() + hold);
   animate(act.effect, Math.min(hold, 4000));
-  // 表情立绘
-  if (act.expr) showExpression(act.expr, opts.exprHold ?? hold);
+  // 全身日常动作立绘（自带表情，与半身表情层互斥）
+  if (act.act) {
+    showActSprite(act.act, opts.actHold ?? hold);
+  } else if (act.expr) {
+    showExpression(act.expr, opts.exprHold ?? hold);
+  }
   if (act.particles) spawnParticles(act.particles, name === 'celebrate' ? 12 : 6);
   const lineKey = opts.lines || act.lines;
   if (lineKey && !opts.silent) sayLine(lineKey, opts.sayMs);
@@ -352,6 +411,12 @@ function react(action) {
                       setTimeout(() => { if (!dragging && Date.now() > busyUntil) doAction('idle'); }, 3100); break;
     case 'petting':   cheer(5); doAction('petting'); break;
     case 'talk':      cheer(2); doAction('idle_talk'); break;
+    case 'run':       cheer(3); doAction('run'); break;
+    case 'music':     cheer(3); doAction('music'); break;
+    case 'read':      cheer(3); doAction('read'); break;
+    case 'game':      cheer(3); doAction('game'); break;
+    case 'petcat':    cheer(4); doAction('petcat'); break;
+    case 'water':     cheer(3); doAction('water'); break;
   }
 }
 
@@ -382,6 +447,13 @@ const IDLE_ACTIONS = [
   { name: 'surprised', w: 1 },
   { name: 'jump', w: 1 },
   { name: 'spin', w: 1 },
+  /* 日常生活动作（全身立绘） */
+  { name: 'run', w: 2 },
+  { name: 'music', w: 2 },
+  { name: 'read', w: 2 },
+  { name: 'game', w: 2 },
+  { name: 'petcat', w: 2 },
+  { name: 'water', w: 2 },
 ];
 
 function weightedPick(list) {
@@ -434,10 +506,12 @@ setInterval(() => {
     // 打字停了，回待机
     doAction('idle');
     hideExpression();
+    hideActSprite();
   }
   if (Date.now() > busyUntil && !sleeping && currentBase === 'idle' && currentClip !== 'idle') {
     playClip('idle');
     hideExpression();
+    hideActSprite();
   }
 }, 600);
 
@@ -480,6 +554,7 @@ window.addEventListener('mousemove', (e) => {
       dragging = true;
       clickCount = 0; clearTimeout(clickTimer);
       hideExpression();
+      hideActSprite();
       playClip('working');
       say(pick(LINES.drag), 1500);
     }

@@ -308,6 +308,16 @@ ipcMain.on('pet-menu', () => {
     { label: '🎉 跳个舞', click: send('dance') },
     { label: '🤗 摸摸头', click: send('petting') },
     { label: '💬 说句话', click: send('talk') },
+    {
+      label: '🌈 日常活动', submenu: [
+        { label: '🏃 跑个步', click: send('run') },
+        { label: '🎵 听会儿歌', click: send('music') },
+        { label: '📖 看会儿书', click: send('read') },
+        { label: '🎮 玩会儿游戏', click: send('game') },
+        { label: '🐱 撸撸猫', click: send('petcat') },
+        { label: '🌷 浇浇花', click: send('water') },
+      ],
+    },
     { type: 'separator' },
     { label: '😴 去睡觉', click: send('sleep') },
     { label: '⏰ 醒醒啦', click: send('wake') },

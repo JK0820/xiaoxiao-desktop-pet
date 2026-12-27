@@ -195,6 +195,11 @@ $('close-btn').addEventListener('click', () => window.chat.close());
 /* ============ 启动 ============ */
 (async function init() {
   config = Object.assign(config, await window.chat.getConfig());
+  // 旧配置迁移：早期版本 Ollama 预设误写 qwen2.5:7b（本地实际安装 qwen2.5:3b），自动纠正
+  if (/(:\/\/|@)?(localhost|127\.0\.0\.1):11434/.test(config.baseUrl || '') && config.model === 'qwen2.5:7b') {
+    config.model = 'qwen2.5:3b';
+    window.chat.saveConfig({ model: config.model });
+  }
   refreshModeUI();
   refreshSetupHint();
 

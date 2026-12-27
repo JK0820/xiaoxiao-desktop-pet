@@ -34,9 +34,9 @@ function buildChar(id, label, opts = {}) {
            useVideo: !!opts.useVideo, frameCount };
 }
 const CHARS = {
-  xiaoxiao: buildChar('xiaoxiao', '晓晓', { frames: 1, useVideo: true }),
-  manman:   buildChar('manman', '满满', { frames: 12, idleFrames: 12 }),
-  niannian: buildChar('niannian', '念念', { frames: 12, idleFrames: 12 }),
+  xiaoxiao: buildChar('xiaoxiao', '晓晓', { frames: 24, useVideo: true }),
+  manman:   buildChar('manman', '满满', { frames: 24, idleFrames: 24 }),
+  niannian: buildChar('niannian', '念念', { frames: 24, idleFrames: 24 }),
 };
 let currentChar = 'xiaoxiao';
 function CH() { return CHARS[currentChar]; }
@@ -281,13 +281,23 @@ const exprLayer = document.getElementById('expr-layer');
 const exprFx = document.getElementById('expr-fx');
 let exprTimer = null;
 
+/* 显示所有权：base=底层形象 / act=全身动作帧 / expr=表情立绘
+ * 同一时刻只有一个层可见，避免表情/动作弹出时底层形象透出 */
+let dispOwner = 'base';
+let dispToken = 0;
+
 function showExpression(name, duration = 2200) {
   const src = exprPath(name);
   if (!exprLayer || !src) return;
-  hideActAnim(); // 与全身动作立绘互斥
+  stopAct(); // 与全身动作立绘互斥（不恢复底层，onload 后统一隐藏）
   // 切换图片（预加载后显示）
   const img = new Image();
   img.onload = () => {
+    /* ★ 表情显示期间隐藏底层形象，避免两层叠加 */
+    dispOwner = 'expr';
+    dispToken++;
+    video.style.visibility = 'hidden';
+    fallback.style.visibility = 'hidden';
     exprLayer.src = src;
     // 重启动画
     exprLayer.className = '';
@@ -306,8 +316,13 @@ function showExpression(name, duration = 2200) {
 function hideExpression() {
   if (!exprLayer) return;
   exprLayer.classList.remove('show');
-  // 动画类延迟清除（等淡出完成）
+  const tk = ++dispToken;
+  // 动画类延迟清除（等淡出完成），并恢复基础显示（仅当没有新层接管）
   setTimeout(() => {
+    if (dispOwner === 'expr' && tk === dispToken) {
+      dispOwner = 'base';
+      restoreBaseDisplay();
+    }
     if (!exprLayer.classList.contains('show')) {
       exprLayer.className = '';
     }
@@ -351,6 +366,8 @@ function startFrameLoop(frames, { duration = 0, base = false } = {}) {
   clearInterval(actFrameTimer);
   clearTimeout(actTimer);
   /* ★ 播放时隐藏视频和兜底图，避免底层形象透出 */
+  dispOwner = base ? 'base' : 'act';
+  dispToken++;
   video.style.visibility = 'hidden';
   fallback.style.visibility = 'hidden';
   actLayer.src = frames[0];
@@ -361,7 +378,7 @@ function startFrameLoop(frames, { duration = 0, base = false } = {}) {
     actLayer.classList.add('solo');   // 单帧行作：CSS 微动
   } else {
     let idx = 0;
-    const step = Math.max(80, Math.round(1200 / frames.length)); // 12 帧 → 100ms
+    const step = Math.max(40, Math.round(960 / frames.length)); // 24 帧 → 40ms ≈ 24fps
     actFrameTimer = setInterval(() => {
       idx = (idx + 1) % frames.length;
       actLayer.src = frames[idx];
@@ -381,6 +398,7 @@ function stopAct() {
 }
 
 function restoreBaseDisplay() {
+  dispOwner = 'base';
   if (CH().useVideo) {
     video.style.visibility = '';
     fallback.style.display = 'none';
@@ -627,7 +645,7 @@ setInterval(() => {
   if (Date.now() > busyUntil && !sleeping && currentBase === 'idle' && currentClip !== 'idle') {
     playClip('idle');
     hideExpression();
-    stopAct();
+    // ★ playClip 内部已启动基础显示，这里不需要再清理动作层（会导致形象隐形）
   }
 }, 600);
 

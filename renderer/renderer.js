@@ -439,10 +439,10 @@ stage.addEventListener('click', () => {
   }, 300);
 });
 
-/* 右键 → 原生菜单（主进程弹出） */
+/* 右键 → 原生菜单（主进程在鼠标位置弹出，坐标由主进程自行处理） */
 stage.addEventListener('contextmenu', (e) => {
   e.preventDefault();
-  window.pet.menu(e.screenX, e.screenY);
+  window.pet.menu();
 });
 
 /* ---------------- 主进程事件 ---------------- */

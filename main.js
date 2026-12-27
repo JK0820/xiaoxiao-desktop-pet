@@ -89,17 +89,24 @@ function openChatWindow() {
     chatWin.focus();
     return;
   }
-  const area = screen.getPrimaryDisplay().workArea;
+  // 以桌宠所在屏幕的工作区定位，避免多屏时聊天窗被钳到主屏「跑很远」
+  let area = screen.getPrimaryDisplay().workArea;
   let x = area.x + area.width - CHAT_W - 24;
   let y = area.y + area.height - CHAT_H - 24;
   if (win && !win.isDestroyed()) {
     const [px, py] = win.getPosition();
     const [pw, ph] = win.getSize();
+    area = screen.getDisplayMatching({ x: px, y: py, width: pw, height: ph }).workArea;
     x = px - CHAT_W - 16;
     y = py + ph - CHAT_H;
     if (x < area.x + 8) x = px + pw + 16;            // 左边放不下就放右边
     if (x + CHAT_W > area.x + area.width - 8) x = area.x + area.width - CHAT_W - 16;
     y = Math.max(area.y + 8, Math.min(y, area.y + area.height - CHAT_H - 8));
+  }
+  // 兜底：x/y 仍无效时回落到工作区右下
+  if (!Number.isFinite(x) || !Number.isFinite(y)) {
+    x = area.x + area.width - CHAT_W - 24;
+    y = area.y + area.height - CHAT_H - 24;
   }
   chatWin = new BrowserWindow({
     width: CHAT_W, height: CHAT_H, x, y,
@@ -291,7 +298,9 @@ ipcMain.on('pet-drag', (_e, dx, dy) => {
 ipcMain.handle('pet-get-size', () => SIZES[settings.size] || SIZES.medium);
 
 // 渲染层右键 → 原生上下文菜单
-ipcMain.on('pet-menu', (e, screenX, screenY) => {
+// 注意：不要把渲染层 screenX/screenY 传给 popup —— Windows 高 DPI/多屏下会偏移跑飞。
+// 不传 x/y 时 Electron 会自动在鼠标位置弹出，这是最稳的方式。
+ipcMain.on('pet-menu', () => {
   const send = (a) => () => sendAction(a);
   const template = [
     { label: '💬 聊聊天', click: () => openChatWindow() },
@@ -313,11 +322,7 @@ ipcMain.on('pet-menu', (e, screenX, screenY) => {
     { type: 'separator' },
     { label: '退出', click: () => app.quit() },
   ];
-  Menu.buildFromTemplate(template).popup({
-    window: win,
-    x: Math.round(screenX),
-    y: Math.round(screenY),
-  });
+  Menu.buildFromTemplate(template).popup({ window: win });
 });
 
 // 渲染层菜单改大小 / 退出

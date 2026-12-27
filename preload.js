@@ -6,7 +6,7 @@ contextBridge.exposeInMainWorld('pet', {
   onSay: (cb) => ipcRenderer.on('pet-say', (_e, text) => cb(text)),
   getSize: () => ipcRenderer.invoke('pet-get-size'),
   drag: (dx, dy) => ipcRenderer.send('pet-drag', dx, dy),
-  menu: (x, y) => ipcRenderer.send('pet-menu', x, y),
+  menu: () => ipcRenderer.send('pet-menu'),
   setSize: (size) => ipcRenderer.send('pet-set-size', size),
   quit: () => ipcRenderer.send('pet-quit'),
   openChat: () => ipcRenderer.send('chat-open'),

@@ -1,0 +1,457 @@
+'use strict';
+/* =====================================================================
+ * Muse 桌宠 · 动作引擎
+ * 参考 Shimeji / Clover Shimeji / EduWork 桌宠的分层设计：
+ *   基础状态（循环 clip） ← 一次性动作（临时覆盖） ← 特效/粒子/台词
+ * 动作回退链：缺失 clip → happy → idle
+ * ===================================================================== */
+
+const stage = document.getElementById('stage');
+const video = document.getElementById('pet-video');
+const fallback = document.getElementById('pet-fallback');
+const bubble = document.getElementById('bubble');
+const bubbleText = document.getElementById('bubble-text');
+const fxLayer = document.getElementById('fx');
+
+/* ---------------- clip 与回退链 ---------------- */
+const CLIPS = {
+  idle: '../assets/idle.webm',
+  happy: '../assets/happy.webm',
+  waking: '../assets/waking.webm',
+  working: '../assets/working.webm',
+};
+const CLIP_FALLBACK = { working: 'happy', waking: 'happy', happy: 'idle' };
+
+/* ---------------- 台词库（含时段变体） ---------------- */
+const LINES = {
+  wake: ['早上好！我醒啦～', '嘿嘿，我来陪你啦', '新的一天，冲鸭！', '早安，今天想做点什么？'],
+  click: ['嘿嘿，痒痒的', '找我有事吗？', '摸摸头，开心！', '我在我在～', '今天也要加油哦', '再摸一下嘛'],
+  dblclick: ['飞起来啦！', '跳一跳，更精神！', '芜湖～', '哇，再来一次！'],
+  triple: ['哇！是连击！', '被你玩坏啦～', '三连！最强！'],
+  copy: ['收好啦！', '复制成功，我帮你记着', '拿到了拿到了', '已存入小金库！'],
+  paste: ['给你！', '贴好啦', '接住～', '粘贴完成！'],
+  cut: ['剪下来啦', '咔嚓，收走咯', '剪好啦，给你留着'],
+  delete: ['删掉啦…', '呜，舍不得', '好吧，清理干净啦', '没了没了', '断舍离，佩服！'],
+  save: ['保存好啦，安心！', '存档成功', '稳稳的，放心吧', '安全感+1'],
+  undo: ['撤回啦', '当作没发生过～', '时光倒流！', '后悔药吃好啦'],
+  selectall: ['全都选中啦！', '一网打尽！', '全选！气势要有！'],
+  find: ['找什么呢？我帮你看看', '放大镜出动！', '搜索中…滴滴滴'],
+  refresh: ['转一圈，刷新！', '焕然一新！', '刷好啦，快看看'],
+  screenshot: ['咔嚓！上镜啦', '拍好啦，记得好看一点哦', '茄子～'],
+  drag: ['哎呀，去哪儿呀', '飞咯飞咯', '轻点轻点～', '我恐高！'],
+  petting: ['呼噜呼噜～', '好舒服…', '再摸一会儿嘛', '幸福得冒泡了'],
+  dance: ['一起来跳舞！', '♪ 动感光波！', '扭扭更健康～', '音乐起！'],
+  sleep: ['困了…先睡会儿', '晚安，梦里见', '呼…zzz', '充电中，请勿打扰'],
+  wakeUp: ['嗯？我睡着了吗', '醒啦醒啦！', '伸个懒腰～', '有精神了！'],
+  think: ['嗯…让我想想', '在琢磨一个哲学问题', '思考人生中…'],
+  stretch: ['啊～～伸个懒腰', '舒展一下筋骨', '满血复活！'],
+  surprised: ['诶？！', '吓我一跳！', '发生甚么事了', '哇哦！'],
+  wave: ['嗨～看到我了吗', '挥手手！', '在这里哦～'],
+  idle: ['……', '哼哼～♪', '在想什么呢', '陪你发会儿呆', '记得喝水哦', '坐久了，活动一下吧', '今天心情不错呀'],
+  idle_morning: ['早上能量满格！', '一日之计在于晨～', 'morning！一起加油'],
+  idle_noon: ['午饭吃什么呀', '中午要休息一下哦', '好困，但陪你！'],
+  idle_evening: ['晚上好呀', '今天辛苦啦', '放松一下吧～'],
+  idle_night: ['夜深了，早点休息哦', '熬夜伤身体…', '月亮都睡了…', '明天再继续吧'],
+  typing: ['哇，打字好快！', '认真工作的样子最帅', '加油加油！键盘敲起来', '我在旁边陪着你'],
+  afk: ['你不在吗？我先打个盹', '唔…好无聊，睡会儿', '人呢人呢？'],
+  active: ['欢迎回来！', '你回来啦～', '想你了！', '继续继续！'],
+  high_mood: ['今天超开心的！', '有你陪着真好', '幸福指数爆表！'],
+};
+
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+/* ---------------- 动作注册表 ----------------
+ * clip     : 视频素材（走回退链）
+ * effect   : CSS 特效类名（挂在 #stage）
+ * hold     : 占用时长（ms），期间不被待机动作打断
+ * loop     : 是否作为基础循环状态
+ * particles: 触发的粒子类型
+ * lines    : 台词 key
+ */
+const ACTIONS = {
+  /* —— 基础状态（循环） —— */
+  idle:     { clip: 'idle', loop: true },
+  working:  { clip: 'working', loop: true },
+  sleeping: { clip: 'idle', loop: true, effect: 'doze', particles: 'zzz' },
+
+  /* —— 一次性动作 —— */
+  happy:     { clip: 'happy', effect: 'pop', hold: 2400, particles: 'heart', lines: 'click' },
+  waking:    { clip: 'waking', effect: null, hold: 3000, lines: 'wake' },
+  dance:     { clip: 'happy', effect: 'dance', hold: 3800, particles: 'note', lines: 'dance' },
+  jump:      { clip: 'happy', effect: 'jump', hold: 2200, particles: 'sparkle', lines: 'dblclick' },
+  spin:      { clip: 'happy', effect: 'spin', hold: 2200, particles: 'sparkle', lines: 'undo' },
+  stretch:   { clip: 'idle', effect: 'stretch', hold: 2400, lines: 'stretch' },
+  sway:      { clip: 'idle', effect: 'sway', hold: 2600, lines: 'idle' },
+  nod:       { clip: 'happy', effect: 'nod', hold: 1900, lines: 'click' },
+  shake:     { clip: 'idle', effect: 'shake', hold: 1900, lines: 'surprised' },
+  surprised: { clip: 'waking', effect: 'pop', hold: 2200, particles: 'sparkle', lines: 'surprised' },
+  sad:       { clip: 'idle', effect: 'sad', hold: 2600, particles: 'drop', lines: 'delete' },
+  peek:      { clip: 'working', effect: 'peek', hold: 2400, lines: 'find' },
+  think:     { clip: 'working', effect: 'think', hold: 2800, lines: 'think' },
+  celebrate: { clip: 'happy', effect: 'celebrate', hold: 3200, particles: 'confetti', lines: 'triple' },
+  petting:   { clip: 'happy', effect: 'sway', hold: 2600, particles: 'heart', lines: 'petting' },
+  fall:      { clip: 'waking', effect: 'fall', hold: 2200, particles: 'drop', lines: 'drag' },
+  wave:      { clip: 'happy', effect: 'wave', hold: 2400, lines: 'wave' },
+  greet:     { clip: 'waking', effect: 'pop', hold: 2600, particles: 'sparkle', lines: 'active' },
+  idle_talk: { clip: 'idle', effect: null, hold: 2600, lines: 'idle' },
+};
+
+/* ---------------- 运行时状态 ---------------- */
+let currentClip = '';
+let currentBase = 'idle';      // 基础状态：idle / working / sleeping
+let busyUntil = 0;             // 一次性动作占用截止时间
+let bubbleTimer = null;
+let dragging = false;
+let effectTimer = null;
+let affection = 50;            // 心情值 0~100
+let sleeping = false;
+let lastActionName = '';
+
+/* ---------------- 视频播放（带回退链） ---------------- */
+function resolveClip(name) {
+  if (CLIPS[name]) return name;
+  return CLIP_FALLBACK[name] || 'idle';
+}
+function playClip(name, { loop = true } = {}) {
+  const clip = resolveClip(name);
+  if (currentClip !== clip) {
+    currentClip = clip;
+    video.src = CLIPS[clip];
+  }
+  video.loop = loop;
+  video.play().catch(() => { video.style.display = 'none'; fallback.style.display = 'block'; });
+}
+
+/* ---------------- 台词气泡 ---------------- */
+function say(text, ms = 2200) {
+  bubbleText.textContent = text;
+  bubble.classList.add('show');
+  clearTimeout(bubbleTimer);
+  bubbleTimer = setTimeout(() => bubble.classList.remove('show'), ms);
+}
+function sayLine(key, ms) {
+  let pool = LINES[key];
+  if (!pool || !pool.length) pool = LINES.idle;
+  say(pick(pool), ms);
+}
+
+/* ---------------- 特效动画（叠加在 stage 上） ---------------- */
+const EFFECT_CLASSES = ['jump', 'sad', 'pop', 'dance', 'spin', 'stretch', 'sway',
+  'nod', 'shake', 'think', 'peek', 'celebrate', 'fall', 'wave', 'doze'];
+function animate(cls, ms = 850) {
+  stage.classList.remove(...EFFECT_CLASSES);
+  if (!cls) return;
+  void stage.offsetWidth; // 重启动画
+  stage.classList.add(cls);
+  clearTimeout(effectTimer);
+  // doze 为常驻特效（随基础状态切换才清除），不设自动移除
+  if (cls !== 'doze') effectTimer = setTimeout(() => stage.classList.remove(cls), ms);
+}
+
+/* ---------------- 粒子系统 ---------------- */
+const PARTICLE_CHARS = {
+  heart: ['❤', '💕', '💗', '✨'],
+  zzz: ['💤', 'z', 'Z', '😴'],
+  sparkle: ['✨', '⭐', '🌟'],
+  note: ['♪', '♫', '♬', '🎵'],
+  drop: ['💧', '😢', '💦'],
+  confetti: ['🎉', '🎊', '✨', '⭐', '💛', '💜', '🧡'],
+  sweat: ['😅', '💦', '💧'],
+};
+function spawnParticles(type, count = 6) {
+  const chars = PARTICLE_CHARS[type];
+  if (!chars || !fxLayer) return;
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('span');
+    el.className = 'fx-particle fx-' + type;
+    el.textContent = pick(chars);
+    const x = 12 + Math.random() * 76;   // % 横向散布
+    const drift = (Math.random() * 60 - 30).toFixed(0);
+    el.style.left = x + '%';
+    el.style.bottom = (8 + Math.random() * 30) + '%';
+    el.style.setProperty('--drift', drift + 'px');
+    el.style.animationDelay = (Math.random() * 350) + 'ms';
+    el.style.fontSize = (12 + Math.random() * 12) + 'px';
+    fxLayer.appendChild(el);
+    setTimeout(() => el.remove(), 2600);
+  }
+}
+
+/* ---------------- 心情系统 ---------------- */
+function cheer(n) {
+  affection = Math.max(0, Math.min(100, affection + n));
+  if (affection > 85 && Math.random() < 0.35) say(pick(LINES.high_mood));
+}
+function decayMood() {
+  affection = Math.max(15, affection - 1);
+}
+setInterval(decayMood, 90000);
+
+/* ---------------- 动作执行 ---------------- */
+function doAction(name, opts = {}) {
+  const act = ACTIONS[name];
+  if (!act) return;
+  lastActionName = name;
+
+  if (act.loop) {
+    // 基础状态切换
+    currentBase = name;
+    sleeping = (name === 'sleeping');
+    playClip(act.clip);
+    animate(act.effect || null, 60000); // doze 常驻直到切走
+    return;
+  }
+
+  // 一次性动作：临时覆盖（睡眠中被打断 → 自动唤醒）
+  if (sleeping) { sleeping = false; currentBase = 'idle'; }
+  playClip(act.clip);
+  const hold = opts.hold ?? act.hold ?? 2200;
+  busyUntil = Math.max(busyUntil, Date.now() + hold);
+  animate(act.effect, Math.min(hold, 4000));
+  if (act.particles) spawnParticles(act.particles, name === 'celebrate' ? 12 : 6);
+  const lineKey = opts.lines || act.lines;
+  if (lineKey && !opts.silent) sayLine(lineKey, opts.sayMs);
+}
+
+function react(action) {
+  switch (action) {
+    case 'copy':      cheer(2); doAction('happy', { lines: 'copy' }); break;
+    case 'paste':     cheer(1); doAction('happy', { lines: 'paste', hold: 2000 }); spawnParticles('sparkle', 4); break;
+    case 'cut':       cheer(1); doAction('think', { lines: 'cut', hold: 2200 }); break;
+    case 'delete':    doAction('sad'); break;
+    case 'save':      cheer(3); doAction('celebrate', { lines: 'save', hold: 2600 }); break;
+    case 'undo':      cheer(1); doAction('spin', { lines: 'undo' }); break;
+    case 'selectall': cheer(1); doAction('surprised', { lines: 'selectall' }); break;
+    case 'find':      doAction('peek', { lines: 'find' }); break;
+    case 'refresh':   cheer(1); doAction('spin', { lines: 'refresh' }); break;
+    case 'screenshot':cheer(2); doAction('surprised', { lines: 'screenshot' }); spawnParticles('sparkle', 8); break;
+
+    case 'typing':
+      // 持续状态：打字 → 工作
+      if (currentBase !== 'working' && Date.now() > busyUntil) {
+        doAction('working');
+        say(pick(LINES.typing), 1800);
+        if (Math.random() < 0.3) spawnParticles('sweat', 3);
+      }
+      break;
+
+    case 'afk':
+      if (!sleeping) { doAction('sleeping'); say(pick(LINES.afk), 2600); }
+      break;
+
+    case 'active':
+      if (sleeping || currentBase !== 'idle') {
+        cheer(2);
+        sleeping = false; currentBase = 'idle';   // 立刻解除睡眠态
+        doAction('greet');
+        setTimeout(() => { if (!dragging && Date.now() > busyUntil) doAction('idle'); }, 3100);
+      }
+      break;
+
+    /* —— 来自右键菜单 —— */
+    case 'dance':     cheer(5); doAction('dance'); break;
+    case 'sleep':     doAction('sleeping'); say(pick(LINES.sleep), 2600); break;
+    case 'wake':      cheer(2); sleeping = false; currentBase = 'idle';
+                      doAction('waking', { lines: 'wakeUp' });
+                      setTimeout(() => { if (!dragging && Date.now() > busyUntil) doAction('idle'); }, 3100); break;
+    case 'petting':   cheer(5); doAction('petting'); break;
+    case 'talk':      cheer(2); doAction('idle_talk'); break;
+  }
+}
+
+/* ---------------- 待机行为调度（加权随机 + 时段感知） ---------------- */
+function hourOfDay() { return new Date().getHours(); }
+function isNight() { const h = hourOfDay(); return h >= 23 || h < 6; }
+function isMorning() { const h = hourOfDay(); return h >= 6 && h < 9; }
+function isNoon() { const h = hourOfDay(); return h >= 12 && h < 14; }
+function isEvening() { const h = hourOfDay(); return h >= 18 && h < 23; }
+
+function idleLineKey() {
+  if (isMorning()) return 'idle_morning';
+  if (isNoon()) return 'idle_noon';
+  if (isEvening()) return 'idle_evening';
+  if (isNight()) return 'idle_night';
+  return 'idle';
+}
+
+/* 随机小动作池（权重） */
+const IDLE_ACTIONS = [
+  { name: 'stretch', w: 3 },
+  { name: 'sway', w: 3 },
+  { name: 'nod', w: 2 },
+  { name: 'dance', w: 2 },
+  { name: 'think', w: 2 },
+  { name: 'wave', w: 2 },
+  { name: 'idle_talk', w: 4 },
+  { name: 'surprised', w: 1 },
+  { name: 'jump', w: 1 },
+  { name: 'spin', w: 1 },
+];
+
+function weightedPick(list) {
+  const moodBoost = affection > 70 ? 1.5 : 1;
+  let total = 0;
+  const items = list.map(a => {
+    let w = a.w;
+    if (a.name === 'dance' || a.name === 'jump' || a.name === 'spin') w *= moodBoost;
+    total += w;
+    return { name: a.name, w };
+  });
+  let r = Math.random() * total;
+  for (const it of items) { r -= it.w; if (r <= 0) return it.name; }
+  return 'sway';
+}
+
+function scheduleIdle() {
+  const gap = (affection > 70 ? 22000 : 32000) + Math.random() * 40000;
+  setTimeout(() => {
+    if (!dragging && Date.now() > busyUntil && !sleeping) {
+      // 夜间倾向入睡
+      if (isNight() && Math.random() < 0.5) {
+        doAction('sleeping'); say(pick(LINES.sleep), 2400);
+      } else {
+        let name = weightedPick(IDLE_ACTIONS);
+        if (name === lastActionName) name = 'sway';
+        doAction(name, { sayMs: 2600 });
+      }
+    }
+    scheduleIdle();
+  }, gap);
+}
+
+/* 待机碎碎念 */
+(function idleChat() {
+  const gap = () => (affection > 70 ? 24000 : 45000) + Math.random() * 45000;
+  let timer = setTimeout(function tick() {
+    if (!dragging && Date.now() > busyUntil) {
+      if (sleeping) say(pick(LINES.sleep), 3000);
+      else say(pick(LINES[idleLineKey()]) || pick(LINES.idle), 3000);
+    }
+    timer = setTimeout(tick, gap());
+  }, gap());
+})();
+
+/* 动作结束后回到当前基础状态 */
+setInterval(() => {
+  if (dragging) return;
+  if (Date.now() > busyUntil && !sleeping && currentBase === 'working') {
+    // 打字停了，回待机
+    doAction('idle');
+  }
+  if (Date.now() > busyUntil && !sleeping && currentBase === 'idle' && currentClip !== 'idle') {
+    playClip('idle');
+  }
+}, 600);
+
+/* ---------------- 鼠标交互 ---------------- */
+let downPos = null, lastPos = null, moved = false;
+let clickCount = 0, clickTimer = null;
+let pressTimer = null, pressing = false;
+
+stage.addEventListener('mouseenter', () => {
+  stage.classList.add('hover');
+  if (!sleeping && Math.random() < 0.2) say(pick(LINES.click), 1600);
+  if (sleeping) { /* 睡着了不理人 */ }
+});
+stage.addEventListener('mouseleave', () => stage.classList.remove('hover'));
+
+stage.addEventListener('mousedown', (e) => {
+  if (e.button !== 0) return;
+  downPos = { x: e.screenX, y: e.screenY };
+  lastPos = { x: e.screenX, y: e.screenY };
+  moved = false;
+  pressing = true;
+  // 长按 → 摸摸头
+  clearTimeout(pressTimer);
+  pressTimer = setTimeout(() => {
+    if (pressing && !moved && !dragging) {
+      clickCount = 0; clearTimeout(clickTimer);
+      cheer(5);
+      doAction('petting');
+    }
+  }, 650);
+});
+
+window.addEventListener('mousemove', (e) => {
+  if (!downPos) return;
+  const dx = e.screenX - lastPos.x, dy = e.screenY - lastPos.y;
+  if (Math.abs(e.screenX - downPos.x) + Math.abs(e.screenY - downPos.y) > 6) {
+    moved = true;
+    clearTimeout(pressTimer);
+    if (!dragging) {
+      dragging = true;
+      clickCount = 0; clearTimeout(clickTimer);
+      playClip('working');
+      say(pick(LINES.drag), 1500);
+    }
+    window.pet.drag(dx, dy);
+  }
+  lastPos = { x: e.screenX, y: e.screenY };
+});
+
+window.addEventListener('mouseup', () => {
+  clearTimeout(pressTimer);
+  pressing = false;
+  if (dragging) {
+    dragging = false;
+    busyUntil = 0;
+    // 松手小回弹
+    animate('fall', 700);
+    doAction(sleeping ? 'sleeping' : 'idle');
+  }
+  downPos = null;
+});
+
+/* 单击 / 双击 / 三击 统一识别 */
+stage.addEventListener('click', () => {
+  if (moved) { moved = false; return; }
+  clickCount++;
+  clearTimeout(clickTimer);
+  clickTimer = setTimeout(() => {
+    const n = clickCount;
+    clickCount = 0;
+    if (sleeping) {
+      // 点击叫醒
+      react('active');
+      return;
+    }
+    if (n >= 3) {
+      cheer(6);
+      doAction('celebrate');
+    } else if (n === 2) {
+      cheer(3);
+      doAction('jump');
+    } else {
+      cheer(2);
+      doAction('happy');
+    }
+  }, 300);
+});
+
+/* 右键 → 原生菜单（主进程弹出） */
+stage.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
+  window.pet.menu(e.screenX, e.screenY);
+});
+
+/* ---------------- 主进程事件 ---------------- */
+window.pet.onAction(react);
+window.pet.onSize((px) => applySize(px));
+
+function applySize(px) {
+  stage.style.width = px + 'px';
+  stage.style.height = px + 'px';
+}
+window.pet.getSize().then(applySize);
+
+/* ---------------- 启动 ---------------- */
+if (isNight()) {
+  // 深夜启动：先醒来打个招呼再睡
+  doAction('waking');
+  setTimeout(() => say(pick(LINES.wake), 3000), 500);
+  setTimeout(() => { doAction('sleeping'); }, 3600);
+} else {
+  doAction('waking');
+  setTimeout(() => say(pick(LINES.wake), 3000), 500);
+}
+scheduleIdle();

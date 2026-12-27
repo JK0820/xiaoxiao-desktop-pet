@@ -1,0 +1,242 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 100%; height: 100%;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+
+/* ============ 气泡 ============ */
+#bubble {
+  position: absolute;
+  top: 6px; left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  max-width: 92%;
+  padding: 7px 14px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #444;
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: center;
+  border-radius: 16px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.18);
+  opacity: 0;
+  transition: opacity .25s ease, transform .25s ease;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 10;
+}
+#bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%; bottom: -6px;
+  transform: translateX(-50%);
+  border: 7px solid transparent;
+  border-top-color: rgba(255,255,255,0.94);
+  border-bottom: 0;
+}
+#bubble.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ============ 舞台 ============ */
+#stage {
+  position: absolute;
+  left: 50%; bottom: 0;
+  transform: translateX(-50%);
+  cursor: grab;
+  transition: transform .3s ease;
+}
+#stage:active { cursor: grabbing; }
+#stage.hover { transform: translateX(-50%) scale(1.05) rotate(-2deg); }
+
+#pet-video, #pet-fallback {
+  display: block;
+  width: 100%; height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,0.25));
+}
+#pet-fallback { display: none; }
+
+/* ============ 粒子层 ============ */
+#fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 5;
+}
+.fx-particle {
+  position: absolute;
+  animation: fx-float 2.2s ease-out forwards;
+  opacity: 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.15));
+}
+@keyframes fx-float {
+  0%   { opacity: 0; transform: translate(0, 0) scale(.6) rotate(0deg); }
+  15%  { opacity: 1; transform: translate(calc(var(--drift, 0px) * .3), -12px) scale(1.1) rotate(8deg); }
+  100% { opacity: 0; transform: translate(var(--drift, 0px), -90px) scale(.85) rotate(-12deg); }
+}
+.fx-zzz { animation-name: fx-zzz; animation-duration: 3s; }
+@keyframes fx-zzz {
+  0%   { opacity: 0; transform: translate(0,0) scale(.5); }
+  20%  { opacity: .95; }
+  100% { opacity: 0; transform: translate(var(--drift, 20px), -70px) scale(1.25); }
+}
+.fx-drop { animation-name: fx-drop; animation-duration: 1.6s; }
+@keyframes fx-drop {
+  0%   { opacity: 0; transform: translateY(0) scale(.6); }
+  20%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(46px) scale(.9); }
+}
+.fx-confetti { animation-name: fx-confetti; animation-duration: 2.4s; }
+@keyframes fx-confetti {
+  0%   { opacity: 0; transform: translate(0,0) scale(.5) rotate(0); }
+  15%  { opacity: 1; transform: translate(calc(var(--drift,0px)*.4), -20px) scale(1.15) rotate(30deg); }
+  100% { opacity: 0; transform: translate(var(--drift,0px), -100px) scale(.8) rotate(-40deg); }
+}
+
+/* ============ 一次性动作特效 ============ */
+
+/* 待机打呼（睡眠常驻） */
+@keyframes doze {
+  0%, 100% { transform: translateX(-50%) scale(1); filter: brightness(.82) saturate(.85); }
+  50%      { transform: translateX(-50%) scale(1.035, .985); filter: brightness(.78) saturate(.8); }
+}
+#stage.doze {
+  animation: doze 3.4s ease-in-out infinite;
+}
+#stage.doze #pet-video,
+#stage.doze #pet-fallback { filter: drop-shadow(0 6px 10px rgba(0,0,0,0.25)) brightness(.85); }
+
+/* 跳跃 */
+@keyframes jump {
+  0%   { transform: translateX(-50%) translateY(0) scale(1,1); }
+  30%  { transform: translateX(-50%) translateY(-46px) scale(0.96,1.05); }
+  55%  { transform: translateX(-50%) translateY(0) scale(1.06,0.92); }
+  75%  { transform: translateX(-50%) translateY(-18px) scale(1,1); }
+  100% { transform: translateX(-50%) translateY(0) scale(1,1); }
+}
+#stage.jump { animation: jump .7s ease; }
+
+/* 难过抖动 */
+@keyframes shake-shrink {
+  0%,100% { transform: translateX(-50%) scale(1) rotate(0); }
+  20% { transform: translateX(calc(-50% - 5px)) scale(0.94) rotate(-2deg); }
+  40% { transform: translateX(calc(-50% + 5px)) scale(0.94) rotate(2deg); }
+  60% { transform: translateX(calc(-50% - 4px)) scale(0.95) rotate(-1.5deg); }
+  80% { transform: translateX(calc(-50% + 3px)) scale(0.97) rotate(1deg); }
+}
+#stage.sad { animation: shake-shrink .8s ease; }
+
+/* 弹跳放大 */
+@keyframes pop {
+  0%   { transform: translateX(-50%) scale(1); }
+  40%  { transform: translateX(-50%) scale(1.12); }
+  100% { transform: translateX(-50%) scale(1); }
+}
+#stage.pop { animation: pop .45s ease; }
+
+/* 跳舞（律动摇摆） */
+@keyframes dance {
+  0%, 100% { transform: translateX(-50%) translateY(0) rotate(0deg) scale(1); }
+  15% { transform: translateX(calc(-50% - 10px)) translateY(-10px) rotate(-7deg) scale(1.04); }
+  30% { transform: translateX(-50%) translateY(0) rotate(0deg) scale(1); }
+  45% { transform: translateX(calc(-50% + 10px)) translateY(-10px) rotate(7deg) scale(1.04); }
+  60% { transform: translateX(-50%) translateY(-4px) rotate(0deg) scale(1.02); }
+  75% { transform: translateX(calc(-50% - 8px)) translateY(-8px) rotate(-5deg) scale(1.03); }
+}
+#stage.dance { animation: dance .95s ease-in-out infinite; }
+
+/* 旋转一圈 */
+@keyframes spin {
+  0%   { transform: translateX(-50%) rotate(0deg) scale(1); }
+  50%  { transform: translateX(-50%) rotate(180deg) scale(1.1); }
+  100% { transform: translateX(-50%) rotate(360deg) scale(1); }
+}
+#stage.spin { animation: spin .85s cubic-bezier(.4,0,.2,1); }
+
+/* 伸懒腰（纵向拉伸） */
+@keyframes stretch {
+  0%   { transform: translateX(-50%) scale(1,1); }
+  30%  { transform: translateX(-50%) scale(.96,1.14); }
+  55%  { transform: translateX(-50%) scale(1.05,.96); }
+  100% { transform: translateX(-50%) scale(1,1); }
+}
+#stage.stretch { animation: stretch 1.1s ease; }
+
+/* 轻轻摇摆 */
+@keyframes sway {
+  0%, 100% { transform: translateX(-50%) rotate(0deg); }
+  25% { transform: translateX(-50%) rotate(-5deg); }
+  75% { transform: translateX(-50%) rotate(5deg); }
+}
+#stage.sway { animation: sway 1.15s ease-in-out infinite; }
+
+/* 点头 */
+@keyframes nod {
+  0%, 100% { transform: translateX(-50%) rotate(0deg) translateY(0); }
+  35% { transform: translateX(-50%) rotate(6deg) translateY(5px); }
+  70% { transform: translateX(-50%) rotate(-3deg) translateY(-2px); }
+}
+#stage.nod { animation: nod .6s ease-in-out 2; }
+
+/* 摇头 / 害怕 */
+@keyframes shake {
+  0%, 100% { transform: translateX(-50%) rotate(0); }
+  20% { transform: translateX(calc(-50% - 8px)) rotate(-4deg); }
+  40% { transform: translateX(calc(-50% + 8px)) rotate(4deg); }
+  60% { transform: translateX(calc(-50% - 6px)) rotate(-3deg); }
+  80% { transform: translateX(calc(-50% + 5px)) rotate(2deg); }
+}
+#stage.shake { animation: shake .5s linear 3; }
+
+/* 思考（歪头 + 轻微浮动） */
+@keyframes think {
+  0%, 100% { transform: translateX(-50%) rotate(0deg) translateY(0); }
+  40% { transform: translateX(-50%) rotate(-9deg) translateY(-3px); }
+  70% { transform: translateX(-50%) rotate(-6deg) translateY(-2px); }
+}
+#stage.think { animation: think 1.4s ease-in-out infinite; }
+
+/* 偷看（左右小幅平移） */
+@keyframes peek {
+  0%, 100% { transform: translateX(-50%) translateX(0) scale(1); }
+  25% { transform: translateX(calc(-50% - 14px)) scale(.97); }
+  50% { transform: translateX(calc(-50% + 14px)) scale(.97); }
+  75% { transform: translateX(calc(-50% - 8px)) scale(.99); }
+}
+#stage.peek { animation: peek 1.2s ease-in-out; }
+
+/* 庆祝（跳 + 摆 + 放大） */
+@keyframes celebrate {
+  0%, 100% { transform: translateX(-50%) translateY(0) scale(1) rotate(0); }
+  15% { transform: translateX(-50%) translateY(-34px) scale(1.08) rotate(-8deg); }
+  30% { transform: translateX(-50%) translateY(0) scale(1.03) rotate(6deg); }
+  45% { transform: translateX(-50%) translateY(-26px) scale(1.1) rotate(8deg); }
+  60% { transform: translateX(-50%) translateY(0) scale(1.02) rotate(-5deg); }
+  80% { transform: translateX(-50%) translateY(-12px) scale(1.05) rotate(3deg); }
+}
+#stage.celebrate { animation: celebrate 1s ease; }
+
+/* 下落（被松开/拖动结束的小回弹） */
+@keyframes fall {
+  0%   { transform: translateX(-50%) translateY(-16px) scale(1.04); }
+  55%  { transform: translateX(-50%) translateY(0) scale(1.1, .88); }
+  75%  { transform: translateX(-50%) translateY(-6px) scale(.98, 1.03); }
+  100% { transform: translateX(-50%) translateY(0) scale(1); }
+}
+#stage.fall { animation: fall .65s ease; }
+
+/* 招手（左右翻转摆动） */
+@keyframes wave {
+  0%, 100% { transform: translateX(-50%) rotate(0deg); }
+  20% { transform: translateX(-50%) rotate(-12deg); }
+  40% { transform: translateX(-50%) rotate(10deg); }
+  60% { transform: translateX(-50%) rotate(-8deg); }
+  80% { transform: translateX(-50%) rotate(5deg); }
+}
+#stage.wave { animation: wave .8s ease-in-out 2; }

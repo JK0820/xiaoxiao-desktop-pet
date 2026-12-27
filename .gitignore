@@ -1,0 +1,5 @@
+node_modules/
+dist/
+*.log
+probe.js
+assets/_preview_pet.png

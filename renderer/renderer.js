@@ -23,19 +23,28 @@ const EXPR_NAMES = ['happy','excited','surprised','sad','crying','sleepy','think
 function buildChar(id, label, opts = {}) {
   const frameCount = opts.frames || 1;
   const expr = {}; EXPR_NAMES.forEach(n => expr[n] = `../assets/ch_${id}/expr/${n}.png`);
-  const act = {};
+  const act = {}; const actvid = {};
   ACT_NAMES.forEach(n => {
     act[n] = Array.from({ length: frameCount }, (_, i) => `../assets/ch_${id}/act/${n}_${i}.png`);
+    actvid[n] = `../assets/ch_${id}/actvid/${n}.webm`;
   });
   if (opts.idleFrames) {
     act.idle = Array.from({ length: opts.idleFrames }, (_, i) => `../assets/ch_${id}/act/idle_${i}.png`);
+    actvid.idle = `../assets/ch_${id}/actvid/idle.webm`;
   }
-  return { id, label, fullbody: `../assets/ch_${id}/fullbody.png`, expr, act,
+  /* 剔除指定坏帧（如切帧产生的双形象帧） */
+  if (opts.dropFrames) {
+    for (const [name, idxs] of Object.entries(opts.dropFrames)) {
+      if (act[name]) act[name] = act[name].filter((_, i) => !idxs.includes(i));
+    }
+  }
+  return { id, label, fullbody: `../assets/ch_${id}/fullbody.png`, expr, act, actvid,
            useVideo: !!opts.useVideo, frameCount };
 }
 const CHARS = {
   xiaoxiao: buildChar('xiaoxiao', '晓晓', { frames: 24, useVideo: true }),
-  manman:   buildChar('manman', '满满', { frames: 24, idleFrames: 24 }),
+  manman:   buildChar('manman', '满满', { frames: 24, idleFrames: 24,
+             dropFrames: { chair: [3,4,5,6,7,8,9,10,11] } }),
   niannian: buildChar('niannian', '念念', { frames: 24, idleFrames: 24 }),
 };
 let currentChar = 'xiaoxiao';
@@ -182,9 +191,10 @@ function resolveClip(name) {
 function playClip(name, { loop = true } = {}) {
   const clip = resolveClip(name);
   if (!CH().useVideo) {
-    // 无视频角色：idle 帧循环作常驻画面；睡眠/无帧时用全身影
+    // 无内置视频角色：优先用动作视频（像视频一样流畅），缺素材回退帧循环/全身影
     currentClip = clip;
-    if (loop && !sleeping && CH().act.idle && CH().act.idle.length > 1) {
+    if (!sleeping && startActVideo('idle', { loop: true, base: true })) return;
+    if (!sleeping && CH().act.idle && CH().act.idle.length > 1) {
       startFrameLoop(CH().act.idle, { base: true });
     } else {
       stopAct();
@@ -290,6 +300,7 @@ function showExpression(name, duration = 2200) {
   const src = exprPath(name);
   if (!exprLayer || !src) return;
   stopAct(); // 与全身动作立绘互斥（不恢复底层，onload 后统一隐藏）
+  actLayer.className = ''; // 瞬时清除动作层，避免淡出窗口内双层叠加
   // 切换图片（预加载后显示）
   const img = new Image();
   img.onload = () => {
@@ -347,12 +358,15 @@ function spawnExprFx(type) {
     setTimeout(() => el.remove(), 2400);
   }
 }
-/* ---------------- 全身动作逐帧动画引擎 ----------------
- * 多帧：等间隔循环（12 帧 → 100ms/帧 ≈ 12fps）；单帧：静态立绘 + CSS 微动
+/* ---------------- 全身动作播放引擎 ----------------
+ * 首选：动作视频（actvid webm，像视频一样流畅）
+ * 回退：多帧 PNG 逐帧动画；单帧：静态立绘 + CSS 微动
  * 播放时隐藏底层视频/兜底图，避免底层形象透出
  * ===================================================================== */
 const actLayer = document.getElementById('act-layer');
+const actVideo = document.getElementById('act-video');
 let actTimer = null;
+let actVidTimer = null;
 let actFrameTimer = null;
 let actFrameCache = {};  // { url: Image }
 
@@ -360,14 +374,58 @@ function preloadFrames(urls) {
   urls.forEach(u => { if (!actFrameCache[u]) { const im = new Image(); im.src = u; actFrameCache[u] = im; } });
 }
 
+/* 动作视频播放（带 alpha 的 webm）。成功返回 true，素材缺失返回 false */
+function startActVideo(name, { loop = false, duration = 0, base = false } = {}) {
+  if (!actVideo) return false;
+  const src = CH().actvid && CH().actvid[name];
+  if (!src) return false;
+  dispOwner = base ? 'base' : 'act';
+  dispToken++;
+  /* 瞬时接管：隐藏其它显示层，避免双形象窗口 */
+  video.style.visibility = 'hidden';
+  fallback.style.visibility = 'hidden';
+  clearInterval(actFrameTimer);
+  clearTimeout(actTimer);
+  if (actLayer.classList.contains('show')) actLayer.className = '';
+  if (actVideo.src !== new URL(src, location.href).href) {
+    actVideo.src = src;
+  }
+  actVideo.loop = !!loop;
+  actVideo.style.visibility = 'visible';
+  actVideo.play().catch(() => {});
+  clearTimeout(actVidTimer);
+  if (!loop && duration > 0) actVidTimer = setTimeout(() => hideActAnim(), duration);
+  return true;
+}
+
+/* 视频素材缺失/损坏：回退到帧动画或全身影 */
+actVideo.addEventListener('error', () => {
+  actVideo.removeAttribute('src');
+  actVideo.style.visibility = 'hidden';
+  if (dispOwner === 'act') {
+    const frames = CH().act[lastActName] || CH().act.idle;
+    if (frames && frames.length > 1) startFrameLoop(frames, { duration: Math.max(0, busyUntil - Date.now()) });
+    else hideActAnim();
+  } else if (dispOwner === 'base') {
+    restoreBaseDisplay();
+  }
+});
+let lastActName = '';
+
 function startFrameLoop(frames, { duration = 0, base = false } = {}) {
   if (!actLayer || !frames || !frames.length) return;
   preloadFrames(frames);
   clearInterval(actFrameTimer);
   clearTimeout(actTimer);
-  /* ★ 播放时隐藏视频和兜底图，避免底层形象透出 */
+  clearTimeout(actVidTimer);
+  /* ★ 播放时隐藏视频层（动作视频 + 底层视频）和兜底图，避免多层形象叠加 */
   dispOwner = base ? 'base' : 'act';
   dispToken++;
+  if (actVideo && (actVideo.style.visibility !== 'hidden' || actVideo.src)) {
+    actVideo.pause();
+    actVideo.removeAttribute('src');
+    actVideo.style.visibility = 'hidden';
+  }
   video.style.visibility = 'hidden';
   fallback.style.visibility = 'hidden';
   actLayer.src = frames[0];
@@ -390,6 +448,12 @@ function startFrameLoop(frames, { duration = 0, base = false } = {}) {
 function stopAct() {
   clearInterval(actFrameTimer);
   clearTimeout(actTimer);
+  clearTimeout(actVidTimer);
+  if (actVideo) {
+    actVideo.pause();
+    actVideo.removeAttribute('src');
+    actVideo.style.visibility = 'hidden';
+  }
   if (!actLayer) return;
   actLayer.classList.remove('show');
   setTimeout(() => {
@@ -403,15 +467,18 @@ function restoreBaseDisplay() {
     video.style.visibility = '';
     fallback.style.display = 'none';
     fallback.style.visibility = '';
+    if (!video.src) video.src = CLIPS[currentClip || 'idle'] || CLIPS.idle;
+    if (video.paused) video.play().catch(() => {});
     return;
   }
+  if (!sleeping && startActVideo('idle', { loop: true, base: true })) return;
   if (!sleeping && CH().act.idle && CH().act.idle.length > 1) {
     startFrameLoop(CH().act.idle, { base: true });
-  } else {
-    video.style.visibility = 'hidden';
-    fallback.style.display = 'block';
-    fallback.style.visibility = '';
+    return;
   }
+  video.style.visibility = 'hidden';
+  fallback.style.display = 'block';
+  fallback.style.visibility = '';
 }
 
 function hideActAnim() {
@@ -420,9 +487,12 @@ function hideActAnim() {
 }
 
 function showActAnim(name, duration = 3000) {
+  lastActName = name;
+  hideExpression(); // 与半身表情互斥
+  /* 首选动作视频；缺素材回退帧动画 */
+  if (startActVideo(name, { loop: true, duration })) return;
   const frames = CH().act[name];
   if (!frames || !frames.length) return;
-  hideExpression(); // 与半身表情互斥
   startFrameLoop(frames, { duration });
 }
 /* 兼容旧名 */
@@ -565,7 +635,7 @@ function idleLineKey() {
   return 'idle';
 }
 
-/* 随机小动作池（权重） */
+/* 随机小动作池（权重）—— 日常/生活场景动作已移至 3 分钟独立调度 */
 const IDLE_ACTIONS = [
   { name: 'stretch', w: 3 },
   { name: 'sway', w: 3 },
@@ -577,18 +647,6 @@ const IDLE_ACTIONS = [
   { name: 'surprised', w: 1 },
   { name: 'jump', w: 1 },
   { name: 'spin', w: 1 },
-  /* 日常生活动作（全身立绘） */
-  { name: 'run', w: 2 },
-  { name: 'music', w: 2 },
-  { name: 'read', w: 2 },
-  { name: 'game', w: 2 },
-  { name: 'petcat', w: 2 },
-  { name: 'water', w: 2 },
-  { name: 'desknap', w: 2 },
-  { name: 'laugh', w: 2 },
-  { name: 'chair', w: 2 },
-  { name: 'coffee', w: 2 },
-  { name: 'travel', w: 1 },
 ];
 
 function weightedPick(list) {
@@ -648,6 +706,39 @@ setInterval(() => {
     // ★ playClip 内部已启动基础显示，这里不需要再清理动作层（会导致形象隐形）
   }
 }, 600);
+
+/* ---------------- 常驻看门狗 ----------------
+ * 任何异常导致所有显示层都不可见时，立即恢复基础显示，确保形象永不离屏 */
+setInterval(() => {
+  if (dragging) return;
+  const actVidAlive = actVideo && actVideo.style.visibility !== 'hidden' && !!actVideo.src && !actVideo.paused;
+  const frameAlive = actLayer && actLayer.classList.contains('show');
+  const exprAlive = exprLayer && exprLayer.classList.contains('show');
+  const baseAlive = CH().useVideo
+    ? (video && video.style.visibility !== 'hidden' && !video.paused)
+    : (fallback && fallback.style.visibility !== 'hidden' && fallback.style.display !== 'none');
+  if (!actVidAlive && !frameAlive && !exprAlive && !baseAlive) {
+    restoreBaseDisplay();
+    return;
+  }
+  /* 动作视频意外中断（ended/paused 且占用已超时）→ 恢复基础显示 */
+  if (actVidAlive && !actVideo.loop && (actVideo.ended || actVideo.paused) && Date.now() > busyUntil) {
+    hideActAnim();
+  }
+}, 1500);
+
+/* ---------------- 日常/生活场景动作：约 3 分钟随机出现一次 ---------------- */
+const DAILY_ACTIONS = ['run','music','read','game','petcat','water','desknap','laugh','chair','coffee','travel'];
+(function scheduleDaily() {
+  const gap = 150000 + Math.random() * 60000;   // 150~210s，平均 3 分钟
+  setTimeout(() => {
+    if (!dragging && !sleeping && Date.now() > busyUntil) {
+      const pool = DAILY_ACTIONS.filter(n => n !== lastActionName);
+      doAction(pick(pool), { sayMs: 2600 });
+    }
+    scheduleDaily();
+  }, gap);
+})();
 
 /* ---------------- 鼠标交互 ---------------- */
 let downPos = null, lastPos = null, moved = false;

@@ -1,0 +1,194 @@
+[
+ {
+  "char": "manman",
+  "act": "read",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\manman_read_ff.jpg",
+  "prompt": "A chubby cute 3D cartoon baby in cream beige pajamas with a small flower hairpin, sitting and holding an open picture book, looking down at the pages attentively, slowly turning a page, gentle breathing and slight head movement while reading. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "manman",
+  "act": "game",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\manman_game_ff.jpg",
+  "prompt": "A chubby cute 3D cartoon baby in cream beige pajamas with a small flower hairpin, holding a game controller with both hands, playing a video game excitedly, pressing buttons, body leaning slightly left and right following the gameplay, focused happy expression looking ahead. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "manman",
+  "act": "petcat",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\manman_petcat_ff.jpg",
+  "prompt": "A chubby cute 3D cartoon baby in cream beige pajamas with a small flower hairpin, crouching and gently stroking a fluffy teddy bear, soft smile, gentle head tilt, careful tender hand movements. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "manman",
+  "act": "water",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\manman_water_ff.jpg",
+  "prompt": "A chubby cute 3D cartoon baby in cream beige pajamas with a small flower hairpin, holding a small watering can, watering a little potted flower, leaning slightly toward the pot, careful and gentle motion, happy relaxed face. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "manman",
+  "act": "desknap",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\manman_desknap_ff.jpg",
+  "prompt": "A chubby cute 3D cartoon baby in cream beige pajamas with a small flower hairpin, napping on a small wooden desk, head resting on folded arms, sleeping peacefully with slow gentle breathing, body rising and falling softly. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "manman",
+  "act": "laugh",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\manman_laugh_ff.jpg",
+  "prompt": "A chubby cute 3D cartoon baby in cream beige pajamas with a small flower hairpin, laughing heartily, head tilting back a little, shoulders bouncing with laughter, eyes squeezed happily, joyful expression. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "manman",
+  "act": "chair",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\manman_chair_ff.jpg",
+  "prompt": "A chubby cute 3D cartoon baby in cream beige pajamas with a small flower hairpin, sitting on a wooden rocking chair, the chair rocking gently back and forth, relaxed happy expression, slight head sway following the rocking. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "manman",
+  "act": "coffee",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\manman_coffee_ff.jpg",
+  "prompt": "A chubby cute 3D cartoon baby in cream beige pajamas with a small flower hairpin, sitting at a small round table, stirring a cup of coffee with a spoon, then lifting the cup to sip, calm content expression. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "manman",
+  "act": "travel",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\manman_travel_ff.jpg",
+  "prompt": "A chubby cute 3D cartoon baby in cream beige pajamas with a small flower hairpin, walking forward cheerfully with a small backpack, waving one hand, light bouncy steps, excited smile looking ahead. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "niannian",
+  "act": "idle",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\niannian_idle_ff.jpg",
+  "prompt": "A little cute 3D cartoon girl in white dress with a flower headband, standing facing the camera, gentle breathing, subtle body sway, natural eye blinking and glancing around with lively eyes, slight hair movement. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "niannian",
+  "act": "run",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\niannian_run_ff.jpg",
+  "prompt": "A little cute 3D cartoon girl in white dress with a flower headband, jogging and running forward cheerfully in place, arms swinging naturally, dress and hair bouncing with motion, happy expression looking ahead. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "niannian",
+  "act": "music",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\niannian_music_ff.jpg",
+  "prompt": "A little cute 3D cartoon girl in white dress with a flower headband, wearing headphones, swaying and bobbing to music rhythm, eyes closed enjoying the song, head and shoulders moving gently with the beat. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "niannian",
+  "act": "read",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\niannian_read_ff.jpg",
+  "prompt": "A little cute 3D cartoon girl in white dress with a flower headband, sitting and holding an open book, looking down at the pages attentively, slowly turning a page, gentle breathing and slight head movement while reading. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "niannian",
+  "act": "game",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\niannian_game_ff.jpg",
+  "prompt": "A little cute 3D cartoon girl in white dress with a flower headband, holding a game controller with both hands, playing a video game excitedly, pressing buttons, body leaning slightly left and right, focused happy expression. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "niannian",
+  "act": "petcat",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\niannian_petcat_ff.jpg",
+  "prompt": "A little cute 3D cartoon girl in white dress with a flower headband, crouching and gently stroking a fluffy teddy bear, soft smile, gentle head tilt, careful tender hand movements. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "niannian",
+  "act": "water",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\niannian_water_ff.jpg",
+  "prompt": "A little cute 3D cartoon girl in white dress with a flower headband, holding a small watering can, watering a little potted flower, leaning slightly toward the pot, careful gentle motion, happy relaxed face. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "niannian",
+  "act": "desknap",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\niannian_desknap_ff.jpg",
+  "prompt": "A little cute 3D cartoon girl in white dress with a flower headband, napping on a small wooden desk, head resting on folded arms, sleeping peacefully with slow gentle breathing, body rising and falling softly. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "niannian",
+  "act": "laugh",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\niannian_laugh_ff.jpg",
+  "prompt": "A little cute 3D cartoon girl in white dress with a flower headband, laughing heartily, head tilting back a little, shoulders bouncing with laughter, eyes squeezed happily, joyful expression. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "niannian",
+  "act": "chair",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\niannian_chair_ff.jpg",
+  "prompt": "A little cute 3D cartoon girl in white dress with a flower headband, sitting on a wooden rocking chair, the chair rocking gently back and forth, relaxed happy expression, slight head sway following the rocking. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "niannian",
+  "act": "coffee",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\niannian_coffee_ff.jpg",
+  "prompt": "A little cute 3D cartoon girl in white dress with a flower headband, sitting at a small round table, stirring a cup of coffee with a spoon, then lifting the cup to sip, calm content expression. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "niannian",
+  "act": "travel",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\niannian_travel_ff.jpg",
+  "prompt": "A little cute 3D cartoon girl in white dress with a flower headband, walking forward cheerfully with a small backpack, waving one hand, light bouncy steps, excited smile looking ahead. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "xiaoxiao",
+  "act": "run",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\xiaoxiao_run_ff.jpg",
+  "prompt": "A cute 3D cartoon girl with short brown hair, white blouse and beige skirt, jogging and running forward cheerfully in place, arms swinging naturally, hair and skirt bouncing with motion, happy expression looking ahead. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "xiaoxiao",
+  "act": "music",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\xiaoxiao_music_ff.jpg",
+  "prompt": "A cute 3D cartoon girl with short brown hair, white blouse and beige skirt, wearing big headphones, swaying and bobbing to music rhythm, eyes closed enjoying the song, head and shoulders moving gently with the beat. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "xiaoxiao",
+  "act": "read",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\xiaoxiao_read_ff.jpg",
+  "prompt": "A cute 3D cartoon girl with short brown hair, white blouse and beige skirt, sitting and holding an open book, looking down at the pages attentively, slowly turning a page, gentle breathing and slight head movement while reading. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "xiaoxiao",
+  "act": "game",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\xiaoxiao_game_ff.jpg",
+  "prompt": "A cute 3D cartoon girl with short brown hair, white blouse and beige skirt, holding a game controller with both hands, playing a video game excitedly, pressing buttons, body leaning slightly left and right, focused happy expression. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "xiaoxiao",
+  "act": "petcat",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\xiaoxiao_petcat_ff.jpg",
+  "prompt": "A cute 3D cartoon girl with short brown hair, white blouse and beige skirt, crouching and gently stroking a fluffy teddy bear, soft smile, gentle head tilt, careful tender hand movements. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "xiaoxiao",
+  "act": "water",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\xiaoxiao_water_ff.jpg",
+  "prompt": "A cute 3D cartoon girl with short brown hair, white blouse and beige skirt, holding a small watering can, watering a little potted flower, leaning slightly toward the pot, careful gentle motion, happy relaxed face. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "xiaoxiao",
+  "act": "desknap",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\xiaoxiao_desknap_ff.jpg",
+  "prompt": "A cute 3D cartoon girl with short brown hair, white blouse and beige skirt, napping on a small wooden desk, head resting on folded arms, sleeping peacefully with slow gentle breathing, body rising and falling softly. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "xiaoxiao",
+  "act": "laugh",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\xiaoxiao_laugh_ff.jpg",
+  "prompt": "A cute 3D cartoon girl with short brown hair, white blouse and beige skirt, laughing heartily, head tilting back a little, shoulders bouncing with laughter, eyes squeezed happily, joyful expression. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "xiaoxiao",
+  "act": "chair",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\xiaoxiao_chair_ff.jpg",
+  "prompt": "A cute 3D cartoon girl with short brown hair, white blouse and beige skirt, sitting on a wooden rocking chair, the chair rocking gently back and forth, relaxed happy expression, slight head sway following the rocking. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "xiaoxiao",
+  "act": "coffee",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\xiaoxiao_coffee_ff.jpg",
+  "prompt": "A cute 3D cartoon girl with short brown hair, white blouse and beige skirt, sitting at a small round table, stirring a cup of coffee with a spoon, then lifting the cup to sip, calm content expression. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ },
+ {
+  "char": "xiaoxiao",
+  "act": "travel",
+  "image": "C:\\Users\\Administrator\\WorkBuddy\\2026-12-27-14-53-50\\muse-pet\\tools\\greenref\\xiaoxiao_travel_ff.jpg",
+  "prompt": "A cute 3D cartoon girl with short brown hair, white blouse and beige skirt, walking forward cheerfully with a small backpack, waving one hand, light bouncy steps, excited smile looking ahead. Keep the exact same outfit colors and skin tone as the input first frame, no color shift. Solid pure green screen background #00FF00, no shadows, static fixed camera, no zoom. Smooth animation, seamless loop."
+ }
+]

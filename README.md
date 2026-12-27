@@ -81,6 +81,18 @@
 2. 选服务商预设（比如 DeepSeek），填入你的 API Key（去服务商官网申请），点保存
 3. 开聊！没配 Key 时也能打开窗口，会提示先去设置
 
+选好服务商后 **Base URL 和模型名会自动填好**，一般只需填 API Key。各服务商对照如下：
+
+| 服务商 | Base URL | 模型名称 | API Key 获取 |
+|---|---|---|---|
+| DeepSeek | `https://api.deepseek.com` | `deepseek-flash`（或 `deepseek-v4-pro`） | [platform.deepseek.com](https://platform.deepseek.com) |
+| Kimi | `https://api.moonshot.cn/v1` | `moonshot-v1-8k` | [platform.moonshot.cn](https://platform.moonshot.cn) |
+| 智谱 GLM | `https://open.bigmodel.cn/api/paas/v4` | `glm-4-flash` | [open.bigmodel.cn](https://open.bigmodel.cn) |
+| OpenAI | `https://api.openai.com/v1` | `gpt-4o-mini` | [platform.openai.com](https://platform.openai.com) |
+| Ollama 本地 | `http://localhost:11434/v1` | `qwen2.5:7b` | 随便填（免 Key） |
+
+> DeepSeek 说明：旧模型名 `deepseek-chat` / `deepseek-reasoner` 已于 2026-07 下线，请使用 `deepseek-flash` / `deepseek-v4-pro`。
+
 > Ollama 本地模型免 Key、完全离线：装好 Ollama 后选「Ollama（本地免费）」预设，Key 随便填即可。
 > 聊天记录可在聊天窗点 🧹 清空。
 

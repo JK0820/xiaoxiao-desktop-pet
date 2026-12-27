@@ -16,7 +16,7 @@ let chatWin = null;
 let chatAbort = null;
 let settings = {
   size: 'medium', x: null, y: null, autoStart: false,
-  llm: { preset: 'deepseek', baseUrl: 'https://api.deepseek.com/v1', apiKey: '', model: 'deepseek-chat', mode: 'chat' },
+  llm: { preset: 'deepseek', baseUrl: 'https://api.deepseek.com', apiKey: '', model: 'deepseek-flash', mode: 'chat' },
 };
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
 const chatHistoryFile = () => path.join(app.getPath('userData'), 'chat-history.json');

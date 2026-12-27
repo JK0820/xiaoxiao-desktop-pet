@@ -12,7 +12,8 @@ const modeLabel = $('mode-label');
 
 /* ---- 服务商预设 ---- */
 const PRESETS = {
-  deepseek: { baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
+  // 注意：deepseek-chat / deepseek-reasoner 已于 2026-07 下线，现用 deepseek-flash / deepseek-v4-pro
+  deepseek: { baseUrl: 'https://api.deepseek.com', model: 'deepseek-flash' },
   kimi:     { baseUrl: 'https://api.moonshot.cn/v1', model: 'moonshot-v1-8k' },
   zhipu:    { baseUrl: 'https://open.bigmodel.cn/api/paas/v4', model: 'glm-4-flash' },
   openai:   { baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },

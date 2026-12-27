@@ -142,6 +142,8 @@ html, body {
   display: flex; align-items: center; justify-content: center;
   z-index: 20;
 }
+/* display:flex 会盖掉 HTML hidden 属性，必须显式补一条 */
+#settings-panel[hidden] { display: none !important; }
 .panel-card {
   width: 320px;
   background: #fff;

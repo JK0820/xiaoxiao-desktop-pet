@@ -150,6 +150,9 @@ function openSettings() {
 $('settings-btn').addEventListener('click', openSettings);
 $('settings-close').addEventListener('click', () => { settingsPanel.hidden = true; });
 settingsPanel.addEventListener('click', (e) => { if (e.target === settingsPanel) settingsPanel.hidden = true; });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !settingsPanel.hidden) settingsPanel.hidden = true;
+});
 $('key-toggle').addEventListener('click', () => {
   const f = $('api-key');
   f.type = f.type === 'password' ? 'text' : 'password';

@@ -318,6 +318,15 @@ ipcMain.on('pet-menu', () => {
         { label: '🌷 浇浇花', click: send('water') },
       ],
     },
+    {
+      label: '🌈 生活场景', submenu: [
+        { label: '😴 趴桌午睡', click: send('desknap') },
+        { label: '🤣 叉腰大笑', click: send('laugh') },
+        { label: '🪑 摇椅听歌', click: send('chair') },
+        { label: '☕ 发呆搅咖啡', click: send('coffee') },
+        { label: '🎒 背包出门', click: send('travel') },
+      ],
+    },
     { type: 'separator' },
     { label: '😴 去睡觉', click: send('sleep') },
     { label: '⏰ 醒醒啦', click: send('wake') },

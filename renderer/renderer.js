@@ -62,6 +62,11 @@ const LINES = {
   game:   ['开冲开冲！', '这局我超厉害的', '游戏使人快乐～', '耶！过关啦！'],
   petcat: ['喵～小猫咪好软', '呼噜呼噜～撸猫中', '小可爱看镜头！', '有猫万事足！'],
   water:  ['小花小花喝水啦', '浇浇水，快快长', '花花今天也精神！', '园艺时间～'],
+  desknap: ['午安…先趴一会儿', '书桌当枕头…zzz', '充个电，五分钟就好', '梦到好吃的了…'],
+  laugh:  ['哈哈哈哈哈！', '笑死我了哈哈哈', '太好笑啦！', '哈哈哈肚子疼！'],
+  chair:  ['摇啊摇～真舒服', '这首歌循环播放！', '摇椅 + 音乐 = 幸福', '♪ 悠哉悠哉～'],
+  coffee: ['搅一搅…发个呆', '咖啡闻着好香', '好无聊呀…陪你', '方糖转圈圈～'],
+  travel: ['出发出发！', '背包已就位！', '世界那么大，去看看！', '旅行开始啦～'],
 };
 
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
@@ -109,6 +114,11 @@ const ACTIONS = {
   game:   { clip: 'idle', effect: null, act: 'game',   expr: 'excited', hold: 4600, particles: 'sparkle', lines: 'game' },
   petcat: { clip: 'idle', effect: null, act: 'petcat', expr: 'shy',     hold: 4800, particles: 'heart',  lines: 'petcat' },
   water:  { clip: 'idle', effect: null, act: 'water',  expr: 'happy',   hold: 4600, particles: 'drop',   lines: 'water' },
+  desknap:{ clip: 'idle', effect: null, act: 'desknap', expr: 'sleepy', hold: 5200, particles: 'zzz',    lines: 'desknap' },
+  laugh:  { clip: 'happy', effect: null, act: 'laugh', expr: 'excited', hold: 4200, particles: 'sparkle', lines: 'laugh' },
+  chair:  { clip: 'idle', effect: null, act: 'chair',  expr: 'happy',   hold: 5200, particles: 'note',   lines: 'chair' },
+  coffee: { clip: 'idle', effect: null, act: 'coffee', expr: 'think',   hold: 5200, particles: 'drop',   lines: 'coffee' },
+  travel: { clip: 'happy', effect: null, act: 'travel', expr: 'excited', hold: 4800, particles: 'sparkle', lines: 'travel' },
 };
 
 /* ---------------- 运行时状态 ---------------- */
@@ -279,10 +289,17 @@ const ACT_IMG = {
   game:   '../assets/act/game.png',
   petcat: '../assets/act/petcat.png',
   water:  '../assets/act/water.png',
+  desknap:'../assets/act/desknap.png',
+  laugh:  '../assets/act/laugh.png',
+  chair:  '../assets/act/chair.png',
+  coffee: '../assets/act/coffee.png',
+  travel: '../assets/act/travel.png',
 };
 const ACT_ANIM = {
   run: 'act-run', music: 'act-music', read: 'act-read',
   game: 'act-game', petcat: 'act-petcat', water: 'act-water',
+  desknap: 'act-desknap', laugh: 'act-laugh', chair: 'act-chair',
+  coffee: 'act-coffee', travel: 'act-travel',
 };
 const actLayer = document.getElementById('act-layer');
 let actTimer = null;
@@ -417,6 +434,11 @@ function react(action) {
     case 'game':      cheer(3); doAction('game'); break;
     case 'petcat':    cheer(4); doAction('petcat'); break;
     case 'water':     cheer(3); doAction('water'); break;
+    case 'desknap':   cheer(1); doAction('desknap'); break;
+    case 'laugh':     cheer(5); doAction('laugh'); break;
+    case 'chair':     cheer(3); doAction('chair'); break;
+    case 'coffee':    cheer(2); doAction('coffee'); break;
+    case 'travel':    cheer(4); doAction('travel'); break;
   }
 }
 
@@ -454,6 +476,11 @@ const IDLE_ACTIONS = [
   { name: 'game', w: 2 },
   { name: 'petcat', w: 2 },
   { name: 'water', w: 2 },
+  { name: 'desknap', w: 2 },
+  { name: 'laugh', w: 2 },
+  { name: 'chair', w: 2 },
+  { name: 'coffee', w: 2 },
+  { name: 'travel', w: 1 },
 ];
 
 function weightedPick(list) {

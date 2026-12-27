@@ -95,6 +95,16 @@
 | 🐱 撸猫 | 右键「日常活动」/ 待机随机 | 抱着小猫 + 温柔摇晃 | ❤ |
 | 🌷 浇花 | 右键「日常活动」/ 待机随机 | 拿喷壶浇花 + 前倾晃动 | 💧 |
 
+以及 5 组**生活场景**全身动画（含道具场景）：
+
+| 动作 | 触发方式 | 表现 | 粒子 |
+|---|---|---|---|
+| 😴 趴桌午睡 | 右键「生活场景」/ 待机随机 | 趴在书桌上睡觉 + 呼吸起伏 | 💤 |
+| 🤣 叉腰大笑 | 右键「生活场景」/ 待机随机 | 叉腰哈哈大笑 + 抖动 | ✨ |
+| 🪑 摇椅听歌 | 右键「生活场景」/ 待机随机 | 坐摇椅戴耳机 + 前后摇摆 | ♪ |
+| ☕ 搅咖啡 | 右键「生活场景」/ 待机随机 | 趴圆桌搅拌咖啡 + 慢晃 | 💧 |
+| 🎒 背包出门 | 右键「生活场景」/ 待机随机 | 背旅行包出发 + 跃动 | ✨ |
+
 全身动作立绘（`assets/act/*.png`）是 AI 生成的透明背景全身像，与半身表情层互斥显示，各有专属 CSS 循环动画。完整站姿立绘（`fullbody.png`）同时作为视频加载失败时的兜底图。
 
 ## AI 对话（私人语聊 · 陪伴模式）
@@ -164,6 +174,6 @@ npm start
 - `renderer/style.css`：15+ 组 CSS 关键帧特效 + 8 组表情动画 + 6 组日常动作动画 + 粒子动画
 - `assets/*.webm`：4 段基础视频素材（idle / happy / waking / working），其他动作由 CSS 特效叠加组合而成，缺失素材自动回退（working → happy → idle）
 - `assets/expr/*.png`：8 张 AI 生成表情立绘（happy/excited/surprised/sad/crying/sleepy/think/shy），透明背景，叠加在角色上
-- `assets/act/*.png`：7 张 AI 生成全身立绘（fullbody/run/music/read/game/petcat/water），透明背景，用于日常动作与兜底图
+- `assets/act/*.png`：12 张 AI 生成全身立绘（fullbody/run/music/read/game/petcat/water/desknap/laugh/chair/coffee/travel），透明背景，用于日常动作、生活场景与兜底图
 
 动作扩展方式：在 `renderer.js` 的 `ACTIONS` 注册表里加一项（指定 clip、CSS 特效类、表情、时长、台词、粒子）即可。

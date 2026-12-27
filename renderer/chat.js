@@ -17,7 +17,7 @@ const PRESETS = {
   kimi:     { baseUrl: 'https://api.moonshot.cn/v1', model: 'moonshot-v1-8k' },
   zhipu:    { baseUrl: 'https://open.bigmodel.cn/api/paas/v4', model: 'glm-4-flash' },
   openai:   { baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
-  ollama:   { baseUrl: 'http://localhost:11434/v1', model: 'qwen2.5:7b' },
+  ollama:   { baseUrl: 'http://localhost:11434/v1', model: 'qwen2.5:3b' },
   custom:   { baseUrl: '', model: '' },
 };
 
@@ -160,6 +160,10 @@ $('key-toggle').addEventListener('click', () => {
 $('preset').addEventListener('change', () => {
   const p = PRESETS[$('preset').value];
   if (p) { $('base-url').value = p.baseUrl; $('model').value = p.model; }
+  // Ollama 本地接口无需真实 Key，自动补占位 Key，避免“请先填 Key”卡住
+  if ($('preset').value === 'ollama' && !$('api-key').value.trim()) {
+    $('api-key').value = 'ollama';
+  }
 });
 $('settings-save').addEventListener('click', () => {
   config.preset = $('preset').value;

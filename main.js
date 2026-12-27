@@ -16,7 +16,7 @@ let chatWin = null;
 let chatAbort = null;
 let settings = {
   size: 'medium', x: null, y: null, autoStart: false,
-  char: 'manman',
+  char: 'xiaoxiao',
   llm: { preset: 'deepseek', baseUrl: 'https://api.deepseek.com', apiKey: '', model: 'deepseek-flash', mode: 'chat' },
 };
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
@@ -336,6 +336,7 @@ ipcMain.on('pet-menu', () => {
     },
     {
       label: '👤 切换形象', submenu: [
+        { label: '✨ 晓晓（原始）', type: 'radio', checked: settings.char === 'xiaoxiao', click: () => { settings.char = 'xiaoxiao'; saveSettings(); sendAction('char_xiaoxiao'); } },
         { label: '🍼 满满（宝宝）', type: 'radio', checked: settings.char === 'manman', click: () => { settings.char = 'manman'; saveSettings(); sendAction('char_manman'); } },
         { label: '👧 念念（姐姐）', type: 'radio', checked: settings.char === 'niannian', click: () => { settings.char = 'niannian'; saveSettings(); sendAction('char_niannian'); } },
       ],

@@ -34,7 +34,7 @@ async function chatStream({ baseUrl, apiKey, model, messages, temperature, signa
       res.status === 401 ? 'API Key 无效或已过期' :
       res.status === 402 ? '账户余额不足' :
       res.status === 429 ? '请求太频繁或配额用尽' :
-      res.status === 404 ? '接口地址或模型名不存在' :
+      res.status === 404 ? `接口地址或模型名不存在（当前模型名：${model}，请核对 Base URL 与模型名；Ollama 可在终端运行 ollama list 查看已装模型）` :
       '接口返回错误 ' + res.status;
     throw new Error(msg + (detail ? '（' + detail + '）' : ''));
   }

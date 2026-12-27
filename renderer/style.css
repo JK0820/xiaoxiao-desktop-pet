@@ -412,3 +412,10 @@ html, body {
   80% { transform: translateX(-50%) rotate(5deg); }
 }
 #stage.wave { animation: wave .8s ease-in-out 2; }
+
+/* 单帧行作微动（晓晓等单帧角色） */
+#act-layer.solo { animation: act-solo 2.4s ease-in-out infinite; }
+@keyframes act-solo {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50%      { transform: translateY(-8px) rotate(1.2deg); }
+}

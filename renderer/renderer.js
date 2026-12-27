@@ -13,6 +13,38 @@ const bubble = document.getElementById('bubble');
 const bubbleText = document.getElementById('bubble-text');
 const fxLayer = document.getElementById('fx');
 
+/* =====================================================================
+ * 双角色系统（满满 · 念念）
+ * 每个角色自带 8 表情 + 11 动作 × 4 帧逐帧动画
+ * ===================================================================== */
+const ACT_NAMES = ['run','music','read','game','petcat','water','desknap','laugh','chair','coffee','travel'];
+const EXPR_NAMES = ['happy','excited','surprised','sad','crying','sleepy','think','shy'];
+
+function buildChar(id, label) {
+  const expr = {}; EXPR_NAMES.forEach(n => expr[n] = `../assets/ch_${id}/expr/${n}.png`);
+  const act = {}; ACT_NAMES.forEach(n => {
+    act[n] = [0,1,2,3].map(i => `../assets/ch_${id}/act/${n}_${i}.png`);
+  });
+  return { id, label, fullbody: `../assets/ch_${id}/fullbody.png`, expr, act };
+}
+const CHARS = {
+  manman:   buildChar('manman', '满满'),
+  niannian: buildChar('niannian', '念念'),
+};
+let currentChar = 'manman';
+function CH() { return CHARS[currentChar]; }
+
+/* 形象切换 */
+function switchChar(id) {
+  if (!CHARS[id] || id === currentChar) return;
+  hideActAnim(); hideExpression();
+  currentChar = id;
+  fallback.src = CH().fullbody;
+  say(`我是${CH().label}哦～`, 2400);
+  cheer(3);
+  setTimeout(() => { if (!dragging && Date.now() > busyUntil) doAction('greet'); }, 600);
+}
+
 /* ---------------- clip 与回退链 ---------------- */
 const CLIPS = {
   idle: '../assets/idle.webm',
@@ -24,8 +56,8 @@ const CLIP_FALLBACK = { working: 'happy', waking: 'happy', happy: 'idle' };
 
 /* ---------------- 台词库（含时段变体） ---------------- */
 const LINES = {
-  wake: ['早上好！我醒啦～', '嘿嘿，我来陪你啦', '新的一天，冲鸭！', '早安，今天想做点什么？'],
-  click: ['嘿嘿，痒痒的', '找我有事吗？', '摸摸头，开心！', '我在我在～', '今天也要加油哦', '再摸一下嘛'],
+  wake: ['早上好！{name}醒啦～', '嘿嘿，{name}来陪你啦', '新的一天，冲鸭！', '早安，今天想做点什么？'],
+  click: ['嘿嘿，痒痒的', '{name}在这里～', '摸摸头，开心！', '我在我在～', '今天也要加油哦', '再摸一下嘛'],
   dblclick: ['飞起来啦！', '跳一跳，更精神！', '芜湖～', '哇，再来一次！'],
   triple: ['哇！是连击！', '被你玩坏啦～', '三连！最强！'],
   copy: ['收好啦！', '复制成功，我帮你记着', '拿到了拿到了', '已存入小金库！'],
@@ -54,10 +86,10 @@ const LINES = {
   idle_night: ['夜深了，早点休息哦', '熬夜伤身体…', '月亮都睡了…', '明天再继续吧'],
   typing: ['哇，打字好快！', '认真工作的样子最帅', '加油加油！键盘敲起来', '我在旁边陪着你'],
   afk: ['你不在吗？我先打个盹', '唔…好无聊，睡会儿', '人呢人呢？'],
-  active: ['欢迎回来！', '你回来啦～', '想你了！', '继续继续！'],
-  high_mood: ['今天超开心的！', '有你陪着真好', '幸福指数爆表！'],
-  run:    ['跑起来跑起来！', '运动时间到～', '呼哧呼哧…追我呀', '锻炼使人快乐！'],
-  music:  ['♪ 这首歌真好听～', '音乐时间！一起摇摆', '♪♫♬ 耳机一戴，谁都不爱', '这首歌好治愈'],
+  active: ['欢迎回来！{name}想你了', '你回来啦～', '{name}一直在这里等你', '继续继续！'],
+  high_mood: ['{name}今天超开心的！', '有你陪着真好', '幸福指数爆表！'],
+  run:    ['跑起来跑起来！{name}追你呀', '运动时间到～', '呼哧呼哧…锻炼使人快乐', '{name}跑得最快啦！'],
+  music:  ['♪ 这首歌真好听～', '音乐时间！{name}一起摇摆', '♪♫♬ 耳机一戴，谁都不爱', '这首歌好治愈'],
   read:   ['书里有新世界～', '安静看会儿书', '这一页好精彩！', '知识就是力量！'],
   game:   ['开冲开冲！', '这局我超厉害的', '游戏使人快乐～', '耶！过关啦！'],
   petcat: ['喵～小猫咪好软', '呼噜呼噜～撸猫中', '小可爱看镜头！', '有猫万事足！'],
@@ -149,7 +181,7 @@ function playClip(name, { loop = true } = {}) {
 
 /* ---------------- 台词气泡 ---------------- */
 function say(text, ms = 2200) {
-  bubbleText.textContent = text;
+  bubbleText.textContent = text.replace(/\{name\}/g, CH().label);
   bubble.classList.add('show');
   clearTimeout(bubbleTimer);
   bubbleTimer = setTimeout(() => bubble.classList.remove('show'), ms);
@@ -202,17 +234,8 @@ function spawnParticles(type, count = 6) {
   }
 }
 
-/* ---------------- 表情系统（表情立绘层） ---------------- */
-const EXPR_IMG = {
-  happy:     '../assets/expr/happy.png',
-  excited:   '../assets/expr/excited.png',
-  surprised: '../assets/expr/surprised.png',
-  sad:       '../assets/expr/sad.png',
-  crying:    '../assets/expr/crying.png',
-  sleepy:    '../assets/expr/sleepy.png',
-  think:     '../assets/expr/think.png',
-  shy:       '../assets/expr/shy.png',
-};
+/* ---------------- 表情系统（表情立绘层，按当前角色取素材） ---------------- */
+function exprPath(name) { return CH().expr[name] || null; }
 /* 表情动画类（与 style.css 中 #expr-layer.expr-* 对应） */
 const EXPR_ANIM = {
   happy: 'expr-happy', excited: 'expr-excited', surprised: 'expr-surprised',
@@ -232,12 +255,13 @@ const exprFx = document.getElementById('expr-fx');
 let exprTimer = null;
 
 function showExpression(name, duration = 2200) {
-  if (!exprLayer || !EXPR_IMG[name]) return;
-  hideActSprite(); // 与全身动作立绘互斥
+  const src = exprPath(name);
+  if (!exprLayer || !src) return;
+  hideActAnim(); // 与全身动作立绘互斥
   // 切换图片（预加载后显示）
   const img = new Image();
   img.onload = () => {
-    exprLayer.src = EXPR_IMG[name];
+    exprLayer.src = src;
     // 重启动画
     exprLayer.className = '';
     void exprLayer.offsetWidth;
@@ -249,7 +273,7 @@ function showExpression(name, duration = 2200) {
       exprTimer = setTimeout(() => hideExpression(), duration);
     }
   };
-  img.src = EXPR_IMG[name];
+  img.src = src;
 }
 
 function hideExpression() {
@@ -281,50 +305,55 @@ function spawnExprFx(type) {
     setTimeout(() => el.remove(), 2400);
   }
 }
-/* ---------------- 全身动作立绘层（日常动作） ---------------- */
-const ACT_IMG = {
-  run:    '../assets/act/run.png',
-  music:  '../assets/act/music.png',
-  read:   '../assets/act/read.png',
-  game:   '../assets/act/game.png',
-  petcat: '../assets/act/petcat.png',
-  water:  '../assets/act/water.png',
-  desknap:'../assets/act/desknap.png',
-  laugh:  '../assets/act/laugh.png',
-  chair:  '../assets/act/chair.png',
-  coffee: '../assets/act/coffee.png',
-  travel: '../assets/act/travel.png',
-};
-const ACT_ANIM = {
-  run: 'act-run', music: 'act-music', read: 'act-read',
-  game: 'act-game', petcat: 'act-petcat', water: 'act-water',
-  desknap: 'act-desknap', laugh: 'act-laugh', chair: 'act-chair',
-  coffee: 'act-coffee', travel: 'act-travel',
-};
+/* ---------------- 全身动作逐帧动画引擎 ----------------
+ * 每个动作 4 帧连续播放（~5fps 循环），播放时隐藏底层视频/兜底图
+ * ===================================================================== */
 const actLayer = document.getElementById('act-layer');
 let actTimer = null;
+let actFrameTimer = null;
+let actFrameCache = {};  // { url: Image }
 
-function showActSprite(name, duration = 3000) {
-  if (!actLayer || !ACT_IMG[name]) return;
-  hideExpression(); // 与半身表情互斥
-  const img = new Image();
-  img.onload = () => {
-    actLayer.src = ACT_IMG[name];
-    actLayer.className = '';
-    void actLayer.offsetWidth;
-    actLayer.classList.add('show', ACT_ANIM[name] || '');
-    clearTimeout(actTimer);
-    if (duration > 0) actTimer = setTimeout(() => hideActSprite(), duration);
-  };
-  img.src = ACT_IMG[name];
+function preloadFrames(urls) {
+  urls.forEach(u => { if (!actFrameCache[u]) { const im = new Image(); im.src = u; actFrameCache[u] = im; } });
 }
-function hideActSprite() {
+
+function showActAnim(name, duration = 3000) {
+  const frames = CH().act[name];
+  if (!actLayer || !frames) return;
+  hideExpression(); // 与半身表情互斥
+  preloadFrames(frames);
+  /* ★ 修复底层形象透出：播放动作时隐藏视频和兜底图 */
+  video.style.visibility = 'hidden';
+  fallback.style.visibility = 'hidden';
+  actLayer.src = frames[0];
+  actLayer.className = '';
+  void actLayer.offsetWidth;
+  actLayer.classList.add('show');
+  let idx = 0;
+  clearInterval(actFrameTimer);
+  actFrameTimer = setInterval(() => {
+    idx = (idx + 1) % frames.length;
+    actLayer.src = frames[idx];
+  }, 220); // ~4.5 fps
+  clearTimeout(actTimer);
+  if (duration > 0) actTimer = setTimeout(() => hideActAnim(), duration);
+}
+
+function hideActAnim() {
+  clearInterval(actFrameTimer);
+  clearTimeout(actTimer);
   if (!actLayer) return;
   actLayer.classList.remove('show');
+  /* ★ 恢复底层形象 */
+  video.style.visibility = '';
+  fallback.style.visibility = '';
   setTimeout(() => {
     if (!actLayer.classList.contains('show')) actLayer.className = '';
   }, 260);
 }
+/* 兼容旧名 */
+const hideActSprite = hideActAnim;
+const showActSprite = showActAnim;
 
 function cheer(n) {
   affection = Math.max(0, Math.min(100, affection + n));
@@ -439,6 +468,10 @@ function react(action) {
     case 'chair':     cheer(3); doAction('chair'); break;
     case 'coffee':    cheer(2); doAction('coffee'); break;
     case 'travel':    cheer(4); doAction('travel'); break;
+
+    /* —— 形象切换 —— */
+    case 'char_manman':   switchChar('manman'); break;
+    case 'char_niannian': switchChar('niannian'); break;
   }
 }
 

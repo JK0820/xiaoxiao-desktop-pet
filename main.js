@@ -16,6 +16,7 @@ let chatWin = null;
 let chatAbort = null;
 let settings = {
   size: 'medium', x: null, y: null, autoStart: false,
+  char: 'manman',
   llm: { preset: 'deepseek', baseUrl: 'https://api.deepseek.com', apiKey: '', model: 'deepseek-flash', mode: 'chat' },
 };
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
@@ -66,6 +67,12 @@ function createWindow() {
   });
   win.setAlwaysOnTop(true, 'screen-saver');
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  win.webContents.on('did-finish-load', () => {
+    // 恢复上次选择的形象
+    if (settings.char && settings.char !== 'manman') {
+      setTimeout(() => sendAction('char_' + settings.char), 600);
+    }
+  });
   win.on('moved', () => {
     const [wx, wy] = win.getPosition();
     settings.x = wx; settings.y = wy; saveSettings();
@@ -325,6 +332,12 @@ ipcMain.on('pet-menu', () => {
         { label: '🪑 摇椅听歌', click: send('chair') },
         { label: '☕ 发呆搅咖啡', click: send('coffee') },
         { label: '🎒 背包出门', click: send('travel') },
+      ],
+    },
+    {
+      label: '👤 切换形象', submenu: [
+        { label: '🍼 满满（宝宝）', type: 'radio', checked: settings.char === 'manman', click: () => { settings.char = 'manman'; saveSettings(); sendAction('char_manman'); } },
+        { label: '👧 念念（姐姐）', type: 'radio', checked: settings.char === 'niannian', click: () => { settings.char = 'niannian'; saveSettings(); sendAction('char_niannian'); } },
       ],
     },
     { type: 'separator' },

@@ -80,7 +80,7 @@
 | 🤔 思考 | 思考、搜索、打字工作中 | 歪头 + 💭 粒子 |
 | 😳 害羞 | 摸摸头、喜欢 | 轻摆 + 爱心粒子 |
 
-表情层使用 AI 生成的透明背景立绘（`assets/expr/*.png`），叠加在视频之上，与身体动效独立分层。
+表情层使用 AI 生成的透明背景立绘（`assets/ch_*/expr/*.png`），叠加在视频之上，与身体动效独立分层。
 
 ### 完整人物形象 · 日常动作
 
@@ -105,7 +105,18 @@
 | ☕ 搅咖啡 | 右键「生活场景」/ 待机随机 | 趴圆桌搅拌咖啡 + 慢晃 | 💧 |
 | 🎒 背包出门 | 右键「生活场景」/ 待机随机 | 背旅行包出发 + 跃动 | ✨ |
 
-全身动作立绘（`assets/act/*.png`）是 AI 生成的透明背景全身像，与半身表情层互斥显示，各有专属 CSS 循环动画。完整站姿立绘（`fullbody.png`）同时作为视频加载失败时的兜底图。
+全身动作采用**逐帧动画**（每个动作 4 帧连续循环播放，约 4.5fps），不是单图晃动。播放动作时底层视频/兜底图自动隐藏，结束后恢复——不会有两层形象叠加的透出问题。完整站姿立绘（`fullbody.png`）作为视频加载失败时的兜底图。
+
+### 双形象系统（满满 · 念念）
+
+v1.0.6 起支持两个虚拟形象，右键菜单「👤 切换形象」随时切换：
+
+| 形象 | 昵称 | 特征 |
+|---|---|---|
+| 🍼 满满 | 小宝宝 | 黄色柠檬发夹、米色小熊咖啡杯印花连体衣 |
+| 👧 念念 | 小姐姐 | 珍珠花朵蝴蝶发箍、白色小熊星星连衣裙 |
+
+两个形象各有完整的 **8 种表情 + 11 组动作 × 4 帧动画**（共 88 帧动作 + 16 表情），台词中会自动带上当前形象的名字。
 
 ## AI 对话（私人语聊 · 陪伴模式）
 
@@ -171,9 +182,9 @@ npm start
 - `preload.js`：contextBridge 安全桥接
 - `renderer/renderer.js`：动作引擎（动作注册表、加权随机调度、心情系统、表情系统、粒子）
 - `renderer/chat.html|css|js`：私人语聊聊天窗（流式渲染、模式切换、模型设置、本地历史）
-- `renderer/style.css`：15+ 组 CSS 关键帧特效 + 8 组表情动画 + 6 组日常动作动画 + 粒子动画
+- `renderer/style.css`：15+ 组 CSS 关键帧特效 + 8 组表情动画 + 粒子动画
+- `assets/ch_manman/`：满满（宝宝）素材 —— `fullbody.png` + `expr/` 8 表情 + `act/` 11 动作 × 4 帧
+- `assets/ch_niannian/`：念念（姐姐）素材 —— `fullbody.png` + `expr/` 8 表情 + `act/` 11 动作 × 4 帧
 - `assets/*.webm`：4 段基础视频素材（idle / happy / waking / working），其他动作由 CSS 特效叠加组合而成，缺失素材自动回退（working → happy → idle）
-- `assets/expr/*.png`：8 张 AI 生成表情立绘（happy/excited/surprised/sad/crying/sleepy/think/shy），透明背景，叠加在角色上
-- `assets/act/*.png`：12 张 AI 生成全身立绘（fullbody/run/music/read/game/petcat/water/desknap/laugh/chair/coffee/travel），透明背景，用于日常动作、生活场景与兜底图
 
 动作扩展方式：在 `renderer.js` 的 `ACTIONS` 注册表里加一项（指定 clip、CSS 特效类、表情、时长、台词、粒子）即可。

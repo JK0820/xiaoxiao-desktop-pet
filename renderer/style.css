@@ -99,7 +99,91 @@ html, body {
   100% { opacity: 0; transform: translate(var(--drift,0px), -100px) scale(.8) rotate(-40deg); }
 }
 
-/* ============ 一次性动作特效 ============ */
+/* ============ 表情层（叠加在角色上） ============ */
+#expr-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 2;
+  transition: opacity .22s ease;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.18));
+}
+#expr-layer.show { opacity: 1; }
+
+/* 表情专属动画：叠加在表情图上 */
+#expr-layer.expr-happy     { animation: expr-bounce 0.7s ease-in-out 2; }
+#expr-layer.expr-excited   { animation: expr-celebrate 1s ease-in-out; }
+#expr-layer.expr-surprised { animation: expr-pop-shake 0.55s ease; }
+#expr-layer.expr-sad       { animation: expr-droop 1.2s ease-in-out infinite; }
+#expr-layer.expr-crying    { animation: expr-sob 0.8s ease-in-out infinite; }
+#expr-layer.expr-sleepy    { animation: expr-breathe 3s ease-in-out infinite; }
+#expr-layer.expr-think     { animation: expr-tilt 1.6s ease-in-out infinite; }
+#expr-layer.expr-shy       { animation: expr-sway-shy 1.1s ease-in-out infinite; }
+
+@keyframes expr-bounce {
+  0%,100% { transform: translateY(0) scale(1); }
+  35%     { transform: translateY(-8px) scale(1.05); }
+  65%     { transform: translateY(2px) scale(0.98); }
+}
+@keyframes expr-celebrate {
+  0%   { transform: translateY(0) scale(1) rotate(0deg); }
+  25%  { transform: translateY(-14px) scale(1.08) rotate(-5deg); }
+  50%  { transform: translateY(0) scale(1) rotate(3deg); }
+  75%  { transform: translateY(-10px) scale(1.06) rotate(5deg); }
+  100% { transform: translateY(0) scale(1) rotate(0deg); }
+}
+@keyframes expr-pop-shake {
+  0%   { transform: scale(0.6); opacity: 0; }
+  40%  { transform: scale(1.14); opacity: 1; }
+  60%  { transform: scale(0.95) rotate(-3deg); }
+  80%  { transform: scale(1.03) rotate(2deg); }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes expr-droop {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  50%     { transform: translateY(4px) rotate(-2deg); }
+}
+@keyframes expr-sob {
+  0%,100% { transform: translateY(0) rotate(0deg) scale(1); }
+  25%     { transform: translateY(3px) rotate(-1.5deg) scale(0.99); }
+  50%     { transform: translateY(0) rotate(0deg) scale(1); }
+  75%     { transform: translateY(3px) rotate(1.5deg) scale(0.99); }
+}
+@keyframes expr-breathe {
+  0%,100% { transform: translateY(0) scale(1); }
+  50%     { transform: translateY(3px) scale(1.02, 0.98); }
+}
+@keyframes expr-tilt {
+  0%,100% { transform: rotate(0deg); }
+  40%     { transform: rotate(-6deg) translateY(-2px); }
+  70%     { transform: rotate(-3deg) translateY(-1px); }
+}
+@keyframes expr-sway-shy {
+  0%,100% { transform: rotate(0deg) scale(1); }
+  30%     { transform: rotate(-3deg) scale(1.02); }
+  70%     { transform: rotate(2deg) scale(0.99); }
+}
+
+/* 表情粒子（爱心/星星/泪滴等，从表情层上方冒出） */
+#expr-fx {
+  position: absolute; inset: 0;
+  pointer-events: none; z-index: 3;
+}
+.expr-particle {
+  position: absolute;
+  animation: expr-p-float 1.8s ease-out forwards;
+  opacity: 0;
+  font-size: 16px;
+  will-change: transform, opacity;
+}
+@keyframes expr-p-float {
+  0%   { opacity: 0; transform: translate(0,0) scale(.4); }
+  20%  { opacity: 1; transform: translate(0,-10px) scale(1.15); }
+  100% { opacity: 0; transform: translate(var(--dx,0px), -60px) scale(.8) rotate(var(--rot,20deg)); }
+}
 
 /* 待机打呼（睡眠常驻） */
 @keyframes doze {

@@ -63,6 +63,7 @@ function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 /* ---------------- 动作注册表 ----------------
  * clip     : 视频素材（走回退链）
  * effect   : CSS 特效类名（挂在 #stage）
+ * expr     : 表情立绘名（EXPR_IMG 中的 key）
  * hold     : 占用时长（ms），期间不被待机动作打断
  * loop     : 是否作为基础循环状态
  * particles: 触发的粒子类型
@@ -71,29 +72,29 @@ function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 const ACTIONS = {
   /* —— 基础状态（循环） —— */
   idle:     { clip: 'idle', loop: true },
-  working:  { clip: 'working', loop: true },
-  sleeping: { clip: 'idle', loop: true, effect: 'doze', particles: 'zzz' },
+  working:  { clip: 'working', loop: true, expr: 'think', exprHold: 0 },
+  sleeping: { clip: 'idle', loop: true, effect: 'doze', particles: 'zzz', expr: 'sleepy', exprHold: 0 },
 
   /* —— 一次性动作 —— */
-  happy:     { clip: 'happy', effect: 'pop', hold: 2400, particles: 'heart', lines: 'click' },
-  waking:    { clip: 'waking', effect: null, hold: 3000, lines: 'wake' },
-  dance:     { clip: 'happy', effect: 'dance', hold: 3800, particles: 'note', lines: 'dance' },
-  jump:      { clip: 'happy', effect: 'jump', hold: 2200, particles: 'sparkle', lines: 'dblclick' },
-  spin:      { clip: 'happy', effect: 'spin', hold: 2200, particles: 'sparkle', lines: 'undo' },
-  stretch:   { clip: 'idle', effect: 'stretch', hold: 2400, lines: 'stretch' },
-  sway:      { clip: 'idle', effect: 'sway', hold: 2600, lines: 'idle' },
-  nod:       { clip: 'happy', effect: 'nod', hold: 1900, lines: 'click' },
-  shake:     { clip: 'idle', effect: 'shake', hold: 1900, lines: 'surprised' },
-  surprised: { clip: 'waking', effect: 'pop', hold: 2200, particles: 'sparkle', lines: 'surprised' },
-  sad:       { clip: 'idle', effect: 'sad', hold: 2600, particles: 'drop', lines: 'delete' },
-  peek:      { clip: 'working', effect: 'peek', hold: 2400, lines: 'find' },
-  think:     { clip: 'working', effect: 'think', hold: 2800, lines: 'think' },
-  celebrate: { clip: 'happy', effect: 'celebrate', hold: 3200, particles: 'confetti', lines: 'triple' },
-  petting:   { clip: 'happy', effect: 'sway', hold: 2600, particles: 'heart', lines: 'petting' },
-  fall:      { clip: 'waking', effect: 'fall', hold: 2200, particles: 'drop', lines: 'drag' },
-  wave:      { clip: 'happy', effect: 'wave', hold: 2400, lines: 'wave' },
-  greet:     { clip: 'waking', effect: 'pop', hold: 2600, particles: 'sparkle', lines: 'active' },
-  idle_talk: { clip: 'idle', effect: null, hold: 2600, lines: 'idle' },
+  happy:     { clip: 'happy', effect: 'pop', expr: 'happy', hold: 2400, particles: 'heart', lines: 'click' },
+  waking:    { clip: 'waking', effect: null, expr: 'surprised', hold: 3000, lines: 'wake' },
+  dance:     { clip: 'happy', effect: 'dance', expr: 'excited', hold: 3800, particles: 'note', lines: 'dance' },
+  jump:      { clip: 'happy', effect: 'jump', expr: 'excited', hold: 2200, particles: 'sparkle', lines: 'dblclick' },
+  spin:      { clip: 'happy', effect: 'spin', expr: 'excited', hold: 2200, particles: 'sparkle', lines: 'undo' },
+  stretch:   { clip: 'idle', effect: 'stretch', expr: 'sleepy', hold: 2400, lines: 'stretch' },
+  sway:      { clip: 'idle', effect: 'sway', expr: 'happy', hold: 2600, lines: 'idle' },
+  nod:       { clip: 'happy', effect: 'nod', expr: 'happy', hold: 1900, lines: 'click' },
+  shake:     { clip: 'idle', effect: 'shake', expr: 'surprised', hold: 1900, lines: 'surprised' },
+  surprised: { clip: 'waking', effect: 'pop', expr: 'surprised', hold: 2200, particles: 'sparkle', lines: 'surprised' },
+  sad:       { clip: 'idle', effect: 'sad', expr: 'sad', hold: 2600, particles: 'drop', lines: 'delete' },
+  peek:      { clip: 'working', effect: 'peek', expr: 'think', hold: 2400, lines: 'find' },
+  think:     { clip: 'working', effect: 'think', expr: 'think', hold: 2800, lines: 'think' },
+  celebrate: { clip: 'happy', effect: 'celebrate', expr: 'excited', hold: 3200, particles: 'confetti', lines: 'triple' },
+  petting:   { clip: 'happy', effect: 'sway', expr: 'shy', hold: 2600, particles: 'heart', lines: 'petting' },
+  fall:      { clip: 'waking', effect: 'fall', expr: 'surprised', hold: 2200, particles: 'drop', lines: 'drag' },
+  wave:      { clip: 'happy', effect: 'wave', expr: 'happy', hold: 2400, lines: 'wave' },
+  greet:     { clip: 'waking', effect: 'pop', expr: 'happy', hold: 2600, particles: 'sparkle', lines: 'active' },
+  idle_talk: { clip: 'idle', effect: null, expr: 'happy', hold: 2600, lines: 'idle' },
 };
 
 /* ---------------- 运行时状态 ---------------- */
@@ -177,7 +178,84 @@ function spawnParticles(type, count = 6) {
   }
 }
 
-/* ---------------- 心情系统 ---------------- */
+/* ---------------- 表情系统（表情立绘层） ---------------- */
+const EXPR_IMG = {
+  happy:     '../assets/expr/happy.png',
+  excited:   '../assets/expr/excited.png',
+  surprised: '../assets/expr/surprised.png',
+  sad:       '../assets/expr/sad.png',
+  crying:    '../assets/expr/crying.png',
+  sleepy:    '../assets/expr/sleepy.png',
+  think:     '../assets/expr/think.png',
+  shy:       '../assets/expr/shy.png',
+};
+/* 表情动画类（与 style.css 中 #expr-layer.expr-* 对应） */
+const EXPR_ANIM = {
+  happy: 'expr-happy', excited: 'expr-excited', surprised: 'expr-surprised',
+  sad: 'expr-sad', crying: 'expr-crying', sleepy: 'expr-sleepy',
+  think: 'expr-think', shy: 'expr-shy',
+};
+/* 表情粒子符号 */
+const EXPR_FX = {
+  happy: ['✨','💛','⭐'], excited: ['🎉','✨','⭐','💫'],
+  surprised: ['❗','✨','💥'], sad: ['💧','💧','💭'],
+  crying: ['💧','😢','💦'], sleepy: ['💤','💤','🌙'],
+  think: ['💭','❓','✨'], shy: ['❤','💕','🩷'],
+};
+
+const exprLayer = document.getElementById('expr-layer');
+const exprFx = document.getElementById('expr-fx');
+let exprTimer = null;
+
+function showExpression(name, duration = 2200) {
+  if (!exprLayer || !EXPR_IMG[name]) return;
+  // 切换图片（预加载后显示）
+  const img = new Image();
+  img.onload = () => {
+    exprLayer.src = EXPR_IMG[name];
+    // 重启动画
+    exprLayer.className = '';
+    void exprLayer.offsetWidth;
+    exprLayer.classList.add('show', EXPR_ANIM[name] || '');
+    // 表情粒子
+    spawnExprFx(name);
+    clearTimeout(exprTimer);
+    if (duration > 0) {
+      exprTimer = setTimeout(() => hideExpression(), duration);
+    }
+  };
+  img.src = EXPR_IMG[name];
+}
+
+function hideExpression() {
+  if (!exprLayer) return;
+  exprLayer.classList.remove('show');
+  // 动画类延迟清除（等淡出完成）
+  setTimeout(() => {
+    if (!exprLayer.classList.contains('show')) {
+      exprLayer.className = '';
+    }
+  }, 260);
+}
+
+function spawnExprFx(type) {
+  const chars = EXPR_FX[type];
+  if (!chars || !exprFx) return;
+  const count = type === 'excited' ? 8 : 5;
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('span');
+    el.className = 'expr-particle';
+    el.textContent = chars[Math.floor(Math.random() * chars.length)];
+    el.style.left = (15 + Math.random() * 70) + '%';
+    el.style.top = (10 + Math.random() * 55) + '%';
+    el.style.setProperty('--dx', (Math.random() * 50 - 25).toFixed(0) + 'px');
+    el.style.setProperty('--rot', (Math.random() * 50 - 25).toFixed(0) + 'deg');
+    el.style.animationDelay = (Math.random() * 400) + 'ms';
+    el.style.fontSize = (14 + Math.random() * 10) + 'px';
+    exprFx.appendChild(el);
+    setTimeout(() => el.remove(), 2400);
+  }
+}
 function cheer(n) {
   affection = Math.max(0, Math.min(100, affection + n));
   if (affection > 85 && Math.random() < 0.35) say(pick(LINES.high_mood));
@@ -199,15 +277,20 @@ function doAction(name, opts = {}) {
     sleeping = (name === 'sleeping');
     playClip(act.clip);
     animate(act.effect || null, 60000); // doze 常驻直到切走
+    // 基础状态表情（常驻直到切换）
+    if (act.expr) showExpression(act.expr, act.exprHold || 0);
+    else hideExpression();
     return;
   }
 
   // 一次性动作：临时覆盖（睡眠中被打断 → 自动唤醒）
-  if (sleeping) { sleeping = false; currentBase = 'idle'; }
+  if (sleeping) { sleeping = false; currentBase = 'idle'; hideExpression(); }
   playClip(act.clip);
   const hold = opts.hold ?? act.hold ?? 2200;
   busyUntil = Math.max(busyUntil, Date.now() + hold);
   animate(act.effect, Math.min(hold, 4000));
+  // 表情立绘
+  if (act.expr) showExpression(act.expr, opts.exprHold ?? hold);
   if (act.particles) spawnParticles(act.particles, name === 'celebrate' ? 12 : 6);
   const lineKey = opts.lines || act.lines;
   if (lineKey && !opts.silent) sayLine(lineKey, opts.sayMs);
@@ -218,7 +301,11 @@ function react(action) {
     case 'copy':      cheer(2); doAction('happy', { lines: 'copy' }); break;
     case 'paste':     cheer(1); doAction('happy', { lines: 'paste', hold: 2000 }); spawnParticles('sparkle', 4); break;
     case 'cut':       cheer(1); doAction('think', { lines: 'cut', hold: 2200 }); break;
-    case 'delete':    doAction('sad'); break;
+    case 'delete':
+      // 哭泣表情 + 难过动作
+      doAction('sad');
+      showExpression('crying', 2800);
+      break;
     case 'save':      cheer(3); doAction('celebrate', { lines: 'save', hold: 2600 }); break;
     case 'undo':      cheer(1); doAction('spin', { lines: 'undo' }); break;
     case 'selectall': cheer(1); doAction('surprised', { lines: 'selectall' }); break;
@@ -346,9 +433,11 @@ setInterval(() => {
   if (Date.now() > busyUntil && !sleeping && currentBase === 'working') {
     // 打字停了，回待机
     doAction('idle');
+    hideExpression();
   }
   if (Date.now() > busyUntil && !sleeping && currentBase === 'idle' && currentClip !== 'idle') {
     playClip('idle');
+    hideExpression();
   }
 }, 600);
 
@@ -390,6 +479,7 @@ window.addEventListener('mousemove', (e) => {
     if (!dragging) {
       dragging = true;
       clickCount = 0; clearTimeout(clickTimer);
+      hideExpression();
       playClip('working');
       say(pick(LINES.drag), 1500);
     }
